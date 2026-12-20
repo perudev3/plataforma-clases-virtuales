@@ -41,7 +41,7 @@ class CourseController extends Controller
             'programa' => 'required|in:curso,diplomado,especializacion,seminario',
             'is_paid' => 'nullable|boolean',
             'price' => 'required_if:is_paid,1|nullable|numeric|min:0',
-            'discount_price' => 'nullable|numeric|min:0',
+            'discount_price' => 'required_if:price_display,discount|nullable|numeric|min:0|lte:price',
             'price_display' => 'nullable|in:regular,discount',
             'modality' => 'nullable|string|max:100',
             'has_certificate' => 'nullable|boolean',
@@ -130,6 +130,9 @@ class CourseController extends Controller
             $syncData = [];
             foreach ($request->teacher_ids as $teacherId) {
                 $role = $request->input('teacher_role_'.$teacherId, 'colaborador');
+                if (!in_array($role, ['principal', 'colaborador', 'invitado'], true)) {
+                    $role = 'colaborador';
+                }
                 $syncData[$teacherId] = ['role' => $role];
             }
             $course->teachers()->sync($syncData);
