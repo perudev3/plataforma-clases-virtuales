@@ -10,7 +10,7 @@ use App\Review;
 class WelcomeController extends Controller
 {
     public function index(){
-        $courses = Course::orderBy('id', 'asc')->get();
+        $courses = Course::where('status', true)->orderBy('id', 'asc')->get();
 
         // Filtrarlos por tipo
         $cursos = $courses->where('programa', 'curso');
@@ -30,6 +30,7 @@ class WelcomeController extends Controller
 
  public function show(Course $course)
 {
+    abort_unless($course->status, 404);
     $course->load(['teachers', 'syllabus', 'reviews.user']);
 
     $averageRating = round($course->reviews()->avg('rating'), 1);
@@ -54,8 +55,12 @@ class WelcomeController extends Controller
     public function storeStart(Request $request, $courseId)
     {
         $request->validate([
-            'rating' => 'required|integer|min:1|max:5'
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:2000',
         ]);
+
+        abort_unless(auth()->check() && auth()->user()->role === 'student', 403);
+        abort_unless(auth()->user()->courses()->where('course_id', $courseId)->exists(), 403, 'Debes estar inscrito para calificar este curso.');
 
         \App\Review::updateOrCreate(
             [
