@@ -8,6 +8,7 @@ use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class CourseController extends Controller
 {
@@ -30,6 +31,20 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'programa' => 'required|in:curso,diplomado,especializacion',
+            'is_paid' => 'nullable|boolean',
+            'price' => 'nullable|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0',
+            'start_date' => 'nullable|date',
+            'image' => 'nullable|image|max:5120',
+            'banner' => 'nullable|image|max:8192',
+            'teacher_ids' => 'nullable|array',
+            'teacher_ids.*' => 'integer|exists:users,id',
+        ]);
+
         // IMAGE
         $imagePath = null;
         if ($request->hasFile('image')) {
@@ -53,12 +68,20 @@ class CourseController extends Controller
         }
 
         // CREATE COURSE
+        $baseSlug = Str::slug($data['title']);
+        $slug = $baseSlug ?: 'curso';
+        $suffix = 1;
+        while (Course::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $suffix++;
+        }
+
         $course = Course::create([
-            'title'            => $request->title,
+            'slug'             => $slug,
+            'title'            => $data['title'],
             'subtitle'         => $request->subtitle,           // ★ NUEVO
-            'description'      => $request->description,
+            'description'      => $data['description'],
             'directed_to'      => $request->directed_to,
-            'programa'         => $request->programa,
+            'programa'         => $data['programa'],
             'start_time'       => $request->start_time,
             'class_days'       => $request->class_days,
             'start_date'       => $request->start_date,
