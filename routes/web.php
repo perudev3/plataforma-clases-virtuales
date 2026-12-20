@@ -63,7 +63,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
 
     //MODULO CRUD DOCENTE 
-    Route::resource('docentes', 'Admin\DocenteController');
+    Route::resource('docentes', 'Admin\DocenteController')->except(['show']);
     
     // MÓDULO GESTIÓN DE ESTUDIANTES
 	Route::get('/estudiantes', 'Admin\StudentController@index')->name('admin.students.index');
