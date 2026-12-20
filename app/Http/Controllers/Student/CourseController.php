@@ -49,7 +49,10 @@ class CourseController extends Controller
         }
 
         $currentLesson = $lessons->firstWhere('id', (int) $request->query('lesson')) ?: $lessons->first();
-        abort_unless($course->canAccessLesson($user, $currentLesson), 403, 'Debes pagar el curso para acceder a esta lección.');
+        if (!$course->canAccessLesson($user, $currentLesson)) {
+            return redirect()->route('alumno.checkout', $course->id)
+                ->with('error', 'Debes completar el pago para acceder a esta lección.');
+        }
 
         $currentIndex = $lessons->search(function ($lesson) use ($currentLesson) {
             return (int) $lesson->id === (int) $currentLesson->id;
