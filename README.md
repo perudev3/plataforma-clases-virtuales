@@ -76,3 +76,46 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Configuración de ESIPEC Campus Virtual
+
+### Requisitos y puesta en marcha
+
+1. Configura en el archivo .env la conexión de base de datos, APP_URL, APP_KEY y el servidor de correo.
+2. Instala dependencias con composer install --no-dev --optimize-autoloader.
+3. Ejecuta las migraciones y el administrador inicial:
+
+~~~bash
+php artisan migrate --force
+php artisan db:seed --class=AdminUserSeeder --force
+php artisan storage:link
+php artisan optimize:clear
+~~~
+
+4. Configura el correo antes de iniciar sesión. El campus utiliza enlaces de acceso firmados, de un solo uso y con vencimiento de 10 minutos. No se utiliza el correo como contraseña.
+5. El administrador inicial se crea con el correo admin@esipec.pe. El acceso se completa desde el enlace que llega a ese buzón.
+
+### Pagos Izipay
+
+Configura estas variables privadas en el .env del servidor:
+
+- IZIPAY_USERNAME
+- IZIPAY_PASSWORD_TEST
+- IZIPAY_PASSWORD_PROD
+- KEY_PUBLIC_TEST
+- KEY_PUBLIC_PROD
+- IZIPAY_API (por defecto usa el endpoint de creación de pagos de Izipay)
+
+Configura en Izipay la notificación hacia:
+
+https://TU-DOMINIO/izipay/webhook
+
+La inscripción de prueba de un curso pagado no marca el curso como pagado: solo permite acceder a las lecciones que el docente haya marcado como vista previa. El acceso completo se habilita después de validar la notificación firmada de Izipay y el importe de la orden guardada en la base de datos.
+
+### Verificaciones
+
+Las pruebas de acceso, inscripción y progreso están en tests/Feature/PlatformAccessTest.php. Se ejecutan con:
+
+~~~bash
+vendor/bin/phpunit
+~~~
