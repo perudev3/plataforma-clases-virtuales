@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 
 class CourseController extends Controller
@@ -153,6 +154,29 @@ class CourseController extends Controller
 
     public function update(Request $request, $id)
     {
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'programa' => 'required|in:curso,diplomado,especializacion,seminario',
+            'is_paid' => 'nullable|boolean',
+            'price' => 'required_if:is_paid,1|nullable|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0',
+            'price_display' => 'nullable|in:regular,discount',
+            'start_date' => 'nullable|date',
+            'duration_weeks' => 'nullable|integer|min:0|max:520',
+            'hours' => 'nullable|integer|min:0|max:10000',
+            'start_time' => 'nullable|date_format:H:i',
+            'end_time' => 'nullable|date_format:H:i',
+            'class_days' => 'nullable|string|max:255',
+            'image' => 'nullable|image|max:5120',
+            'banner' => 'nullable|image|max:8192',
+            'promo_video' => 'nullable|url|max:2000',
+            'teacher_ids' => 'nullable|array',
+            'teacher_ids.*' => ['integer', Rule::exists('users', 'id')->where(function ($query) {
+                $query->where('role', 'teacher');
+            })],
+        ]);
+
         $course = Course::findOrFail($id);
 
         $course->title            = $request->title;
