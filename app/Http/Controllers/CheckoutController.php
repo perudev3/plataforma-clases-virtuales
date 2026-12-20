@@ -4,114 +4,129 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Course;
 use App\User;
 
 class CheckoutController extends Controller
 {
-
-    private function createPayment(Course $course)
+    private function amountInCents(Course $course)
     {
-        $amountInCents = (int) ($course->price_display=='regular'? $course->price : $course->discount_price * 100);
+        $price = $course->price_display === 'regular' || !$course->discount_price
+            ? $course->price
+            : $course->discount_price;
 
-        return Http::withBasicAuth(
-            config('services.izipay.username'),
-            config('services.izipay.password_test')
-        )->post(
-            'https://api.micuentaweb.pe/api-payment/V4/Charge/CreatePayment',
-            [
-                "amount"   => $amountInCents,
-                "currency" => "PEN",
-                "orderId"  => uniqid('ORDER_'),
-                "customer" => [
-                    "email" => auth()->user()->email
-                ]
-            ]
-        )->json();
+        return (int) round(((float) $price) * 100);
     }
 
+    private function paymentPassword()
+    {
+        return app()->environment('production')
+            ? config('services.izipay.password_prod')
+            : config('services.izipay.password_test');
+    }
 
     public function show(Course $course)
     {
+        abort_unless(auth()->check(), 403);
+        if (!$course->is_paid) {
+            return redirect()->route('alumno.courses.index');
+        }
         return view('checkout', compact('course'));
     }
 
     public function pay(Course $course)
     {
-        $amountInCents = (int) ($course->price_display=='regular'? $course->price : $course->discount_price * 100);
+        $user = auth()->user();
+        abort_unless($user && $user->role === 'student', 403);
 
-        $orderId = 'COURSE_'.$course->id.'_'.uniqid();
+        if (!$course->is_paid) {
+            return redirect()->route('alumno.courses.index');
+        }
+        if ($course->isPaidBy($user)) {
+            return redirect()->route('alumno.mis-courses')->with('info', 'Este curso ya está pagado.');
+        }
+
+        $amountInCents = $this->amountInCents($course);
+        if ($amountInCents <= 0) {
+            return back()->with('error', 'El precio del curso no es válido.');
+        }
+
+        $orderId = 'COURSE_' . $course->id . '_USER_' . $user->id . '_' . strtoupper(bin2hex(random_bytes(6)));
 
         $response = Http::withBasicAuth(
             config('services.izipay.username'),
-            config('services.izipay.password_test')
-        )->post(
-            'https://api.micuentaweb.pe/api-payment/V4/Charge/CreatePayment',
-            [
-                "amount"   => $amountInCents,
-                "currency" => "PEN",
-                "orderId"  => $orderId,
-                "customer" => [
-                    "email" => auth()->user()->email
-                ]
-            ]
-        );
+            $this->paymentPassword()
+        )->post('https://api.micuentaweb.pe/api-payment/V4/Charge/CreatePayment', [
+            'amount' => $amountInCents,
+            'currency' => $course->currency ?: 'PEN',
+            'orderId' => $orderId,
+            'customer' => ['email' => $user->email],
+        ]);
 
-        $data = $response->json();
-
-        if ($data['status'] !== 'SUCCESS') {
-            return back()->with('error', 'Error al generar el pago');
+        if (!$response->successful()) {
+            return back()->with('error', 'No fue posible conectar con la pasarela de pago. Inténtalo nuevamente.');
         }
 
-        $formToken = $data['answer']['formToken'];
+        $data = $response->json();
+        $formToken = data_get($data, 'answer.formToken');
+        if (data_get($data, 'status') !== 'SUCCESS' || !$formToken) {
+            return back()->with('error', 'Izipay no pudo generar el formulario de pago.');
+        }
 
         return view('izipay.payment', compact('formToken'));
     }
 
-   public function webhook(Request $request)
-{
-    $data = $request->all(); // 🔥 ESTO FALTABA
-
-    if (
-        isset($data['answer']['clientAnswer']['orderStatus']) &&
-        $data['answer']['clientAnswer']['orderStatus'] === 'PAID'
-    ) {
-
-        $email = $data['answer']['clientAnswer']['customer']['email'] ?? null;
-        $orderId = $data['answer']['clientAnswer']['orderDetails']['orderId'] ?? null;
-
-        if ($email && $orderId) {
-
-            $user = User::where('email', $email)->first();
-
-            if ($user) {
-
-                preg_match('/COURSE_(\d+)_/', $orderId, $matches);
-                $courseId = $matches[1] ?? null;
-
-                if ($courseId) {
-
-                    $course = Course::find($courseId);
-
-                    if ($course) {
-
-                        $alreadyEnrolled = $user->courses()
-                            ->where('course_id', $course->id)
-                            ->exists();
-
-                        if (!$alreadyEnrolled) {
-                            $user->courses()->attach($course->id, [
-                                'enrolled_at' => now(),
-                                'created_at'  => now(),
-                                'updated_at'  => now(),
-                            ]);
-                        }
-                    }
-                }
-            }
+    private function checkHash(array $data, $key)
+    {
+        if (empty($key) || empty($data['kr-answer']) || empty($data['kr-hash'])) {
+            return false;
         }
+
+        $answer = str_replace('\/', '/', $data['kr-answer']);
+        $expected = hash_hmac('sha256', $answer, $key);
+        return hash_equals($expected, $data['kr-hash']);
     }
 
-    return response()->json(['status' => 'ok']);
-}
+    public function webhook(Request $request)
+    {
+        $data = $request->all();
+        if (!$this->checkHash($data, $this->paymentPassword())) {
+            return response('Firma de Izipay inválida.', 401);
+        }
+
+        $answer = json_decode($data['kr-answer'], true);
+        if (!is_array($answer) || data_get($answer, 'orderStatus') !== 'PAID') {
+            return response('Notificación recibida.', 200);
+        }
+
+        $orderId = data_get($answer, 'orderDetails.orderId');
+        if (!preg_match('/^COURSE_(\d+)_USER_(\d+)_([A-F0-9]+)$/', (string) $orderId, $matches)) {
+            return response('Orden no válida.', 422);
+        }
+
+        $course = Course::find($matches[1]);
+        $user = User::find($matches[2]);
+        if (!$course || !$user || $user->role !== 'student' || !$course->is_paid) {
+            return response('Orden no encontrada.', 404);
+        }
+
+        $paidAmount = data_get($answer, 'transactions.0.amount');
+        if ($paidAmount !== null && (int) $paidAmount !== $this->amountInCents($course)) {
+            return response('Importe no coincide.', 422);
+        }
+
+        DB::transaction(function () use ($user, $course) {
+            $user->courses()->syncWithoutDetaching([
+                $course->id => [
+                    'enrolled_at' => now(),
+                    'is_paid' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+            ]);
+        });
+
+        return response('OK', 200);
+    }
 }
