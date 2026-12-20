@@ -49,19 +49,30 @@ class PlatformAccessTest extends TestCase
         $this->get($loginUrl)->assertForbidden();
     }
 
-    public function test_student_cannot_enroll_in_a_paid_course_without_payment()
+    public function test_paid_course_trial_enrollment_never_marks_the_course_as_paid()
     {
         $admin = factory(User::class)->create(['role' => 'admin']);
         $student = factory(User::class)->create(['role' => 'student']);
         $course = $this->createCourse($admin);
+        Syllabus::create([
+            'course_id' => $course->id,
+            'title' => 'Clase de prueba',
+            'description' => 'Contenido de muestra',
+            'duration' => 20,
+            'type' => 'video',
+            'video_url' => 'https://www.youtube.com/watch?v=abcdefghijk',
+            'is_preview' => true,
+            'order' => 1,
+        ]);
 
         $response = $this->actingAs($student)
             ->post(route('alumno.courses.enroll', $course->id));
 
-        $response->assertRedirect(route('alumno.checkout', $course->id));
-        $this->assertDatabaseMissing('course_user', [
+        $response->assertRedirect(route('alumno.mis-courses'));
+        $this->assertDatabaseHas('course_user', [
             'course_id' => $course->id,
             'user_id' => $student->id,
+            'is_paid' => 0,
         ]);
     }
 
