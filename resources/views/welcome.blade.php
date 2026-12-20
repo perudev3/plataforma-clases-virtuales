@@ -188,7 +188,7 @@
                                     @if($course->start_time)<span><i class="fas fa-clock"></i> {{ \Carbon\Carbon::parse($course->start_time)->format('h:i A') }}</span>@endif
                                 </div>
                                 <div class="prog-card-footer">
-                                    <a href="{{ route('checkout', $course->id) }}" class="btn-prog"><i class="fas fa-bolt" style="font-size:10px;"></i> Inicia Gratis</a>
+                                    <a href="{{ route('courses.show', $course->id) }}" class="btn-prog"><i class="fas fa-bolt" style="font-size:10px;"></i> Inicia Gratis</a>
                                     <a href="{{ route('courses.show', $course->id) }}" class="btn-prog-outline">Ver más <i class="fas fa-arrow-right" style="font-size:9px;"></i></a>
                                 </div>
                             </div>
@@ -244,7 +244,7 @@
                                     @if($curso->duration_weeks)<span><i class="fas fa-clock"></i> {{ $curso->duration_weeks }} sem.</span>@endif
                                 </div>
                                 <div class="prog-card-footer">
-                                    <a href="{{ route('checkout', $curso->id) }}" class="btn-prog"><i class="fas fa-bolt" style="font-size:10px;"></i> Inicia Gratis</a>
+                                    <a href="{{ route('courses.show', $curso->id) }}" class="btn-prog"><i class="fas fa-bolt" style="font-size:10px;"></i> Inicia Gratis</a>
                                     <a href="{{ route('courses.show', $curso->id) }}" class="btn-prog-outline">Ver más <i class="fas fa-arrow-right" style="font-size:9px;"></i></a>
                                 </div>
                             </div>
@@ -300,7 +300,7 @@
                                     @if($esp->duration_weeks)<span><i class="fas fa-clock"></i> {{ $esp->duration_weeks }} sem.</span>@endif
                                 </div>
                                 <div class="prog-card-footer">
-                                    <a href="{{ route('checkout', $esp->id) }}" class="btn-prog"><i class="fas fa-bolt" style="font-size:10px;"></i> Inicia Gratis</a>
+                                    <a href="{{ route('courses.show', $esp->id) }}" class="btn-prog"><i class="fas fa-bolt" style="font-size:10px;"></i> Inicia Gratis</a>
                                     <a href="{{ route('courses.show', $esp->id) }}" class="btn-prog-outline">Ver más <i class="fas fa-arrow-right" style="font-size:9px;"></i></a>
                                 </div>
                             </div>
@@ -356,7 +356,7 @@
                                     @if($diplomado->duration_weeks)<span><i class="fas fa-clock"></i> {{ $diplomado->duration_weeks }} sem.</span>@endif
                                 </div>
                                 <div class="prog-card-footer">
-                                    <a href="{{ route('checkout', $diplomado->id) }}" class="btn-prog"><i class="fas fa-bolt" style="font-size:10px;"></i> Inicia Gratis</a>
+                                    <a href="{{ route('courses.show', $diplomado->id) }}" class="btn-prog"><i class="fas fa-bolt" style="font-size:10px;"></i> Inicia Gratis</a>
                                     <a href="{{ route('courses.show', $diplomado->id) }}" class="btn-prog-outline">Ver más <i class="fas fa-arrow-right" style="font-size:9px;"></i></a>
                                 </div>
                             </div>
