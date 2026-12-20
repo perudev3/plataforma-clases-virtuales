@@ -51,11 +51,11 @@ class StudentController extends Controller
     {
         abort_if($student->role !== 'student', 403);
 
-        $isPaid = $request->input('is_paid', 0);
+        $data = $request->validate(['is_paid' => 'required|boolean']);
+        $enrolled = $student->courses()->where('course_id', $courseId)->exists();
+        abort_unless($enrolled, 404, 'La inscripción no existe.');
 
-        $student->courses()->updateExistingPivot($courseId, [
-            'is_paid' => $isPaid,
-        ]);
+        $student->courses()->updateExistingPivot($courseId, ['is_paid' => $data['is_paid']]);
 
         return back()->with('success', 'Estado de pago actualizado.');
     }
