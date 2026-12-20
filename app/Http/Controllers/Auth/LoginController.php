@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
 use App\Mail\LoginLinkMail;
 
 class LoginController extends Controller
@@ -25,7 +26,9 @@ class LoginController extends Controller
         $user = User::where('email', strtolower(trim($request->email)))->first();
 
         if ($user) {
-            $url = URL::temporarySignedRoute('login.verify', now()->addMinutes(10), ['email' => $user->email]);
+            $token = bin2hex(random_bytes(32));
+            Cache::put('login_link_' . $token, $user->id, now()->addMinutes(10));
+            $url = URL::temporarySignedRoute('login.verify', now()->addMinutes(10), ['email' => $user->email, 'token' => $token]);
 
             try {
                 Mail::to($user->email)->send(new LoginLinkMail($url));
@@ -45,7 +48,11 @@ class LoginController extends Controller
 
     public function verify(Request $request)
     {
-        $user = User::where('email', $request->query('email'))->firstOrFail();
+        $token = (string) $request->query('token');
+        abort_unless($token !== '', 403, 'El enlace de acceso no es válido.');
+        $userId = Cache::pull('login_link_' . $token);
+        abort_unless($userId, 403, 'El enlace de acceso ya fue utilizado o venció.');
+        $user = User::where('id', $userId)->where('email', $request->query('email'))->firstOrFail();
         Auth::login($user, true);
         $request->session()->regenerate();
 
@@ -62,5 +69,6 @@ class LoginController extends Controller
     public function __construct()
     {
         $this->middleware('guest')->except(['logout', 'verify']);
+        $this->middleware('throttle:5,1')->only('login');
     }
 }
