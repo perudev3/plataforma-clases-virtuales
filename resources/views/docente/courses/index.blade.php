@@ -10,9 +10,9 @@
             <small class="text-muted">Administra y gestiona todos tus programas académicos</small>
         </div>
 
-        <a href="{{ route('courses.create') }}" class="btn btn-primary px-4">
-            + Crear curso
-        </a>
+        @if(auth()->user()->role === 'admin')
+        <a href="{{ route('courses.create') }}" class="btn btn-primary px-4">+ Crear curso</a>
+        @endif
     </div>
     <!-- LISTADO -->
     <div class="card border-0 shadow-sm rounded-4">
@@ -102,15 +102,14 @@
                                         Sílabo
                                     </a>
 
-                                    <a href="{{ route('courses.edit', $course->id) }}" class="btn btn-outline-secondary btn-sm">
-                                        Editar
-                                    </a>
-
-
-                                    <button
-                                        class="btn btn-outline-danger btn-sm">
-                                        Eliminar
-                                    </button>
+                                    @if(auth()->user()->role === 'admin')
+                                    <a href="{{ route('courses.edit', $course->id) }}" class="btn btn-outline-secondary btn-sm">Editar</a>
+                                    <form method="POST" action="{{ route('courses.destroy', $course->id) }}" onsubmit="return confirm('¿Eliminar este curso y todo su contenido?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
+                                    </form>
+                                    @endif
 
                                 </div>
                             </td>
@@ -130,16 +129,16 @@
                 <div style="font-size:50px">📭</div>
 
                 <h5 class="fw-semibold mt-3">
-                    Aún no has creado cursos
+                    {{ auth()->user()->role === 'teacher' ? 'Aún no tienes cursos asignados' : 'Aún no has creado cursos' }}
                 </h5>
 
                 <p class="text-muted mb-4">
                     Empieza creando tu primer programa académico
                 </p>
 
-                <a href="{{ route('courses.create') }}" class="btn btn-primary px-4">
-                    Crear mi primer curso
-                </a>
+                @if(auth()->user()->role === 'admin')
+                <a href="{{ route('courses.create') }}" class="btn btn-primary px-4">Crear mi primer curso</a>
+                @endif
 
             </div>
 
