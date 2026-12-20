@@ -38,7 +38,15 @@ class PlatformAccessTest extends TestCase
 
         $response->assertRedirect();
         $this->assertGuest();
-        Mail::assertSent(LoginLinkMail::class);
+        $loginUrl = null;
+        Mail::assertSent(LoginLinkMail::class, function ($mail) use (&$loginUrl) {
+            $loginUrl = $mail->loginUrl;
+            return true;
+        });
+
+        $this->get($loginUrl)->assertRedirect(route('alumno.courses.index'));
+        $this->assertAuthenticatedAs($user);
+        $this->get($loginUrl)->assertForbidden();
     }
 
     public function test_student_cannot_enroll_in_a_paid_course_without_payment()
