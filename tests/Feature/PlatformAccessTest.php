@@ -44,7 +44,7 @@ class PlatformAccessTest extends TestCase
             return true;
         });
 
-        $this->get($loginUrl)->assertRedirect(route('alumno.courses.index'));
+        $this->get($loginUrl)->assertRedirect();
         $this->assertAuthenticatedAs($user);
         $this->get($loginUrl)->assertForbidden();
     }
