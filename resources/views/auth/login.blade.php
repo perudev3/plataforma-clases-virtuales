@@ -460,8 +460,15 @@
 
         <div>
             <h2 class="auth-form-title">Bienvenido de nuevo</h2>
-            <p class="auth-form-sub">Ingresa tu correo para acceder al campus virtual</p>
+            <p class="auth-form-sub">Te enviaremos un enlace seguro a tu correo</p>
         </div>
+
+        {{-- CONFIRMACION DE ENVIO --}}
+        @if(session('status'))
+        <div style="background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:10px; padding:12px 16px; margin-bottom:16px; color:#065f46; font-size:13px; font-weight:700;">
+            {{ session('status') }}
+        </div>
+        @endif
 
         {{-- ERRORES GENERALES --}}
         @if($errors->any())
@@ -499,7 +506,7 @@
             {{-- SUBMIT --}}
             <button type="submit" class="auth-btn">
                 <i class="fas fa-right-to-bracket"></i>
-                Ingresar al campus
+                Enviar enlace seguro
             </button>
         </form>
 
