@@ -481,12 +481,12 @@
                             <input type="text" value="{{ Auth::user()->lastname }}" disabled>
                         </div>
                         <div class="fg">
-                            <label><i class="fas fa-id-card"></i> DNI</label>
-                            <input type="text" value="{{ Auth::user()->dni }}" disabled>
+                            <label><i class="fas fa-id-card"></i> DNI <span class="lbl-editable">editable</span></label>
+                            <input type="text" name="dni" value="{{ old('dni', Auth::user()->dni) }}" maxlength="8" inputmode="numeric" required>
                         </div>
                         <div class="fg">
-                            <label><i class="fab fa-whatsapp"></i> WhatsApp</label>
-                            <input type="text" value="{{ Auth::user()->whatsapp }}" disabled>
+                            <label><i class="fab fa-whatsapp"></i> WhatsApp <span class="lbl-editable">editable</span></label>
+                            <input type="text" name="whatsapp" value="{{ old('whatsapp', Auth::user()->whatsapp) }}" maxlength="20" required>
                         </div>
                     </div>
 
@@ -510,7 +510,7 @@
                         </button>
                         <p class="nota-readonly mb-0">
                             <i class="fas fa-info-circle"></i>
-                            Los demás campos son gestionados por la institución.
+                            Nombres y apellidos son gestionados por la institución.
                         </p>
                     </div>
 
@@ -530,6 +530,8 @@
 
                     {{-- campo email oculto obligatorio por la validación del controller --}}
                     <input type="hidden" name="email" value="{{ Auth::user()->email }}">
+                    <input type="hidden" name="dni" value="{{ Auth::user()->dni }}">
+                    <input type="hidden" name="whatsapp" value="{{ Auth::user()->whatsapp }}">
 
                     <input type="file" name="photo" id="photoInput" hidden accept="image/*">
 
@@ -549,7 +551,7 @@
                             <p style="font-size:13.5px;color:var(--texto);margin-bottom:12px;">
                                 Tu foto aparece en tu perfil y en los certificados de los cursos.<br>
                                 <span style="color:var(--muted);font-size:12px;">
-                                    Formatos aceptados: JPG, PNG · Máximo 2MB
+                                    Formatos aceptados: JPG, PNG · Máximo 5MB
                                 </span>
                             </p>
 
