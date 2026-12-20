@@ -81,7 +81,7 @@ class CourseController extends Controller
         $bannerPath = null;
         if ($request->hasFile('banner')) {
             $file = $request->file('banner');
-            $name = time().'_'.$file->getClientOriginalName();
+            $name = $file->hashName();
             $destination = public_path('storage/courses/banners');
             if (!File::exists($destination)) File::makeDirectory($destination, 0755, true);
             $file->move($destination, $name);
