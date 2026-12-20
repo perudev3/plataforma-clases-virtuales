@@ -19,6 +19,7 @@
                         <th>Email</th>
                         <th>WhatsApp</th>
                         <th>Nivel Académico</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -49,6 +50,14 @@
 
                             <td>
                                 {{ $docente->academic_level ?? 'No especificado' }}
+                            </td>
+                            <td>
+                                <a href="{{ route('docentes.edit', $docente) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <form method="POST" action="{{ route('docentes.destroy', $docente) }}" class="d-inline" onsubmit="return confirm('¿Eliminar este docente y sus asignaciones?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </form>
                             </td>
                         </tr>
                     @endforeach
