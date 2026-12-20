@@ -16,17 +16,9 @@ class EnrollmentController extends Controller
     {
         $user = auth()->user();
         abort_unless($user && $user->role === 'student', 403, 'No autorizado.');
-
-        if (!$course->status) {
-            abort(404);
-        }
+        abort_unless($course->status, 404);
 
         $alreadyEnrolled = $user->courses()->where('course_id', $course->id)->exists();
-
-        if ($alreadyEnrolled && $course->is_paid && !$course->isPaidBy($user)) {
-            return redirect()->route('alumno.checkout', $course->id)
-                ->with('info', 'Tu inscripción está pendiente de pago. Completa el pago para desbloquear el curso.');
-        }
 
         if ($alreadyEnrolled && $course->is_paid && $course->isPaidBy($user)) {
             return back()->with('info', 'Ya estás inscrito en este curso.');
@@ -42,19 +34,23 @@ class EnrollmentController extends Controller
                 ->with('success', 'Tu acceso al curso gratuito está habilitado.');
         }
 
-        if ($course->is_paid) {
+        if ($alreadyEnrolled) {
+            return redirect()->route('alumno.mis-courses')
+                ->with('info', 'Ya tienes acceso a las clases gratuitas de este curso.');
+        }
+
+        // Los cursos pagados permiten una inscripción de prueba, pero nunca se marca como pagada.
+        if ($course->is_paid && !$course->syllabus()->where('is_preview', true)->exists()) {
             return redirect()->route('alumno.checkout', $course->id)
-                ->with('info', 'Completa el pago para confirmar tu inscripción.');
+                ->with('info', 'Este curso no tiene clases gratuitas habilitadas. Puedes continuar con el pago para acceder.');
         }
 
         DB::transaction(function () use ($user, $course) {
-            $user->courses()->syncWithoutDetaching([
-                $course->id => [
-                    'enrolled_at' => now(),
-                    'is_paid' => true,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ],
+            $user->courses()->attach($course->id, [
+                'enrolled_at' => now(),
+                'is_paid' => !$course->is_paid,
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
         });
 
@@ -69,7 +65,9 @@ class EnrollmentController extends Controller
         }
 
         return redirect()->route('alumno.mis-courses')
-            ->with('success', 'Te inscribiste correctamente al curso.');
+            ->with('success', $course->is_paid
+                ? 'Ya puedes acceder a las clases gratuitas disponibles. Completa el pago para desbloquear el curso.'
+                : 'Te inscribiste correctamente al curso.');
     }
 
     public function myCourses()
