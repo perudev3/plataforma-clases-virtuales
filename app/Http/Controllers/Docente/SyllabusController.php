@@ -64,7 +64,7 @@ class SyllabusController extends Controller
         }
 
         $data['course_id'] = $course->id;
-        $data['is_preview'] = $request->boolean('is_preview');
+        $data['is_preview'] = ($request->input('is_preview') ? 1 : 0);
         Syllabus::create($data);
 
         return redirect()->route('syllabus.index', $course)->with('success', 'Tema agregado correctamente.');
