@@ -99,7 +99,7 @@ class SyllabusController extends Controller
             unset($data['pdf']);
         }
 
-        $data['is_preview'] = $request->boolean('is_preview');
+        $data['is_preview'] = ($request->input('is_preview') ? 1 : 0);
         $syllabus->update($data);
 
         return redirect()->route('syllabus.index', $course)->with('success', 'Tema actualizado correctamente.');
