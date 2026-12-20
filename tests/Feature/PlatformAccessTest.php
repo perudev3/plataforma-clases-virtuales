@@ -156,5 +156,10 @@ class PlatformAccessTest extends TestCase
             'course_id' => $course->id,
             'syllabus_id' => $lesson->id,
         ]);
+
+        $this->assertDatabaseHas('certificates', [
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+        ]);
     }
 }
