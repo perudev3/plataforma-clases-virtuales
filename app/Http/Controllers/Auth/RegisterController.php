@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use App\Mail\WelcomeUserMail;
 
 class RegisterController extends Controller
@@ -58,6 +59,7 @@ class RegisterController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'dni' => ['required', 'digits:8', 'unique:users,dni'],
             'whatsapp' => ['required', 'string', 'max:20'],
+            'terms' => ['accepted'],
         ]);
     }
 
@@ -80,7 +82,14 @@ class RegisterController extends Controller
             'password' => null,
         ]);
 
-        Mail::to($user->email)->send(new WelcomeUserMail($user));
+        try {
+            Mail::to($user->email)->send(new WelcomeUserMail($user));
+        } catch (\\Throwable $exception) {
+            Log::warning('No se pudo enviar el correo de bienvenida.', [
+                'user_id' => $user->id,
+                'exception' => $exception->getMessage(),
+            ]);
+        }
 
         return $user;
     }
