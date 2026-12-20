@@ -35,7 +35,7 @@ class CourseController extends Controller
         $data = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'programa' => 'required|in:curso,diplomado,especializacion',
+            'programa' => 'required|in:curso,diplomado,especializacion,seminario',
             'is_paid' => 'nullable|boolean',
             'price' => 'nullable|numeric|min:0',
             'discount_price' => 'nullable|numeric|min:0',
