@@ -21,8 +21,25 @@ class EnrollmentController extends Controller
             abort(404);
         }
 
-        if ($user->courses()->where('course_id', $course->id)->exists()) {
+        $alreadyEnrolled = $user->courses()->where('course_id', $course->id)->exists();
+
+        if ($alreadyEnrolled && $course->is_paid && !$course->isPaidBy($user)) {
+            return redirect()->route('alumno.checkout', $course->id)
+                ->with('info', 'Tu inscripción está pendiente de pago. Completa el pago para desbloquear el curso.');
+        }
+
+        if ($alreadyEnrolled && $course->is_paid && $course->isPaidBy($user)) {
             return back()->with('info', 'Ya estás inscrito en este curso.');
+        }
+
+        if ($alreadyEnrolled && !$course->is_paid) {
+            $user->courses()->updateExistingPivot($course->id, [
+                'is_paid' => true,
+                'updated_at' => now(),
+            ]);
+
+            return redirect()->route('alumno.mis-courses')
+                ->with('success', 'Tu acceso al curso gratuito está habilitado.');
         }
 
         if ($course->is_paid) {
