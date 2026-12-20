@@ -105,7 +105,8 @@ class CourseController extends Controller
             ->count();
 
         if ($course->has_certificate && $totalLessons > 0
-            && $completedLessons >= $totalLessons && $course->isPaidBy($user)) {
+            && $completedLessons >= $totalLessons
+            && (!$course->is_paid || $course->isPaidBy($user))) {
             $certificate = Certificate::firstOrCreate(
                 ['user_id' => $user->id, 'course_id' => $course->id],
                 [
