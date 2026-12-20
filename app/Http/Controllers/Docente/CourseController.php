@@ -35,23 +35,42 @@ class CourseController extends Controller
     {
         $data = $request->validate([
             'title' => 'required|string|max:255',
+            'subtitle' => 'nullable|string|max:160',
             'description' => 'required|string',
+            'directed_to' => 'nullable|string|max:5000',
             'programa' => 'required|in:curso,diplomado,especializacion,seminario',
             'is_paid' => 'nullable|boolean',
-            'price' => 'nullable|numeric|min:0',
+            'price' => 'required_if:is_paid,1|nullable|numeric|min:0',
             'discount_price' => 'nullable|numeric|min:0',
+            'price_display' => 'nullable|in:regular,discount',
+            'modality' => 'nullable|string|max:100',
+            'has_certificate' => 'nullable|boolean',
+            'certificate_type' => 'nullable|string|max:100',
+            'is_featured' => 'nullable|boolean',
             'start_date' => 'nullable|date',
+            'duration_weeks' => 'nullable|integer|min:0|max:520',
+            'hours' => 'nullable|integer|min:0|max:10000',
+            'start_time' => 'nullable|date_format:H:i',
+            'end_time' => 'nullable|date_format:H:i',
+            'class_days' => 'nullable|string|max:255',
+            'modality' => 'nullable|string|max:100',
+            'has_certificate' => 'nullable|boolean',
+            'certificate_type' => 'nullable|string|max:100',
+            'is_featured' => 'nullable|boolean',
             'image' => 'nullable|image|max:5120',
             'banner' => 'nullable|image|max:8192',
+            'promo_video' => 'nullable|url|max:2000',
             'teacher_ids' => 'nullable|array',
-            'teacher_ids.*' => 'integer|exists:users,id',
+            'teacher_ids.*' => ['integer', Rule::exists('users', 'id')->where(function ($query) {
+                $query->where('role', 'teacher');
+            })],
         ]);
 
         // IMAGE
         $imagePath = null;
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $name = time().'_'.$file->getClientOriginalName();
+            $name = $file->hashName();
             $destination = public_path('storage/courses');
             if (!File::exists($destination)) File::makeDirectory($destination, 0755, true);
             $file->move($destination, $name);
@@ -156,7 +175,9 @@ class CourseController extends Controller
     {
         $data = $request->validate([
             'title' => 'required|string|max:255',
+            'subtitle' => 'nullable|string|max:160',
             'description' => 'required|string',
+            'directed_to' => 'nullable|string|max:5000',
             'programa' => 'required|in:curso,diplomado,especializacion,seminario',
             'is_paid' => 'nullable|boolean',
             'price' => 'required_if:is_paid,1|nullable|numeric|min:0',
