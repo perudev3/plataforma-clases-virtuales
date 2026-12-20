@@ -56,7 +56,7 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'lastname' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'dni' => ['required'],
+            'dni' => ['required', 'digits:8', 'unique:users,dni'],
             'whatsapp' => ['required', 'string', 'max:20'],
         ]);
     }
@@ -75,6 +75,7 @@ class RegisterController extends Controller
             'lastname' => $data['lastname'],
             'email' => $data['email'],
             'dni' => $data['dni'],
+            'role' => 'student',
             'whatsapp' => $data['whatsapp'],
             'password' => null,
         ]);
