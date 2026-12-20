@@ -29,6 +29,13 @@ class CheckoutController extends Controller
             : config('services.izipay.password_test');
     }
 
+    private function paymentHmacKey()
+    {
+        return app()->environment('production')
+            ? config('services.izipay.clave_hmac_sha_prod')
+            : config('services.izipay.clave_hmac_sha_test');
+    }
+
     public function show(Course $course)
     {
         $user = auth()->user();
@@ -150,7 +157,7 @@ class CheckoutController extends Controller
     {
         $data = $request->all();
 
-        if (!$this->checkHash($data, $this->paymentPassword())) {
+        if (!$this->checkHash($data, $this->paymentHmacKey())) {
             return response('Firma de Izipay inválida.', 401);
         }
 
