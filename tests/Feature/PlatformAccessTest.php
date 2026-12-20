@@ -196,9 +196,14 @@ class PlatformAccessTest extends TestCase
 
         $this->assertTrue($course->canAccessLesson($student, $lesson));
 
-        $this->actingAs($student)
-            ->post(route('alumno.lessons.complete', [$course->id, $lesson->id]))
-            ->assertRedirect(route('alumno.certificates.show', Certificate::where('user_id', $student->id)->value('id')));
+        $response = $this->actingAs($student)
+            ->post(route('alumno.lessons.complete', [$course->id, $lesson->id]));
+
+        $certificate = Certificate::where('user_id', $student->id)
+            ->where('course_id', $course->id)
+            ->firstOrFail();
+
+        $response->assertRedirect(route('alumno.certificates.show', $certificate->id));
 
         $this->assertDatabaseHas('certificates', [
             'user_id' => $student->id,
