@@ -4,104 +4,83 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Course;
-use App\Course_user;
-use App\lesson_user;
 use App\Syllabus;
 use Illuminate\Http\Request;
 
 class CourseController extends Controller
 {
-
     public function index(Request $request)
     {
-        $query = \App\Course::query();
+        $query = Course::where('status', true);
 
-        // Filtro por búsqueda
-        if ($request->search) {
-            $query->where('title', 'like', '%' . $request->search . '%');
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where('title', 'like', '%' . $search . '%');
         }
 
-        // Filtro por tipo
-        if ($request->programa) {
+        if ($request->filled('programa')) {
             $query->where('programa', $request->programa);
         }
 
-        $courses = $query->latest()->paginate(12);
-
+        $courses = $query->latest()->paginate(12)->appends($request->only('search', 'programa'));
         return view('student.courses.explore', compact('courses'));
     }
 
-    public function myCourses()
+    public function show(Course $course)
     {
-        $courses = auth()->user()->courses()->latest()->get();
-        return view('student.courses.index', compact('courses'));
+        $user = auth()->user();
+        abort_unless($user->courses()->where('course_id', $course->id)->exists(), 403);
+        return redirect()->route('alumno.courses.progress', $course->id);
     }
 
     public function progress(Course $course, Request $request)
     {
         $user = auth()->user();
+        abort_unless($user->courses()->where('course_id', $course->id)->exists(), 403);
 
-        // Verificar inscripción
-        abort_unless(
-            $user->courses()->where('course_id', $course->id)->exists(),
-            403
-        );
-
-        $isPaid = $course->isPaidBy($user);
-
-        // Obtener todas las lecciones ordenadas
-        $lessons = $course->syllabus()->orderBy('order')->get();
+        $lessons = $course->syllabus()->orderBy('order')->orderBy('id')->get();
 
         if ($lessons->isEmpty()) {
             return view('student.courses.ProgressCourse', [
-                'course'          => $course,
-                'syllabus'        => $lessons,
-                'currentLesson'   => null,
-                'prevLesson'      => null,
-                'nextLesson'      => null,
-                'completedCount'  => 0,
-                'totalCount'      => 0,
-                'progressPercent' => 0,
+                'course' => $course, 'syllabus' => $lessons, 'currentLesson' => null,
+                'prevLesson' => null, 'nextLesson' => null, 'completedCount' => 0,
+                'totalCount' => 0, 'progressPercent' => 0,
             ]);
         }
 
-        // Determinar lección actual
-        $currentLesson = $lessons->firstWhere('id', $request->lesson) ?? $lessons->first();
+        $currentLesson = $lessons->firstWhere('id', (int) $request->query('lesson')) ?: $lessons->first();
+        abort_unless($course->canAccessLesson($user, $currentLesson), 403, 'Debes pagar el curso para acceder a esta lección.');
 
-        // 🚨 BLOQUEO REAL
-        if (!$course->canAccessLesson($user, $currentLesson)) {
-            return redirect()
-                ->route('alumno.courses.checkout', $course->id)
-                ->with('error', 'Debes realizar el pago para desbloquear el resto del curso.');
-        }
+        $currentIndex = $lessons->search(function ($lesson) use ($currentLesson) {
+            return (int) $lesson->id === (int) $currentLesson->id;
+        });
 
-        $currentIndex = $lessons->search(fn($l) => $l->id === $currentLesson->id);
-
-        $completedIds    = $user->completedLessons()->pluck('syllabus_id');
-        $completedCount  = $completedIds->intersect($lessons->pluck('id'))->count();
-        $totalCount      = $lessons->count();
-        $progressPercent = $totalCount ? round(($completedCount / $totalCount) * 100) : 0;
+        $completedIds = $user->completedLessons()->whereIn('syllabus_id', $lessons->pluck('id'))->pluck('syllabus_id');
+        $completedCount = $completedIds->count();
+        $totalCount = $lessons->count();
 
         return view('student.courses.ProgressCourse', [
-            'course'          => $course,
-            'syllabus'        => $lessons,
-            'currentLesson'   => $currentLesson,
-            'prevLesson'      => $lessons[$currentIndex - 1] ?? null,
-            'nextLesson'      => $lessons[$currentIndex + 1] ?? null,
-            'completedCount'  => $completedCount,
-            'totalCount'      => $totalCount,
-            'progressPercent' => $progressPercent,
+            'course' => $course,
+            'syllabus' => $lessons,
+            'currentLesson' => $currentLesson,
+            'prevLesson' => $currentIndex > 0 ? $lessons[$currentIndex - 1] : null,
+            'nextLesson' => $currentIndex < $totalCount - 1 ? $lessons[$currentIndex + 1] : null,
+            'completedCount' => $completedCount,
+            'totalCount' => $totalCount,
+            'progressPercent' => $totalCount ? (int) round(($completedCount / $totalCount) * 100) : 0,
         ]);
     }
 
     public function completeLesson(Course $course, Syllabus $lesson)
     {
-        // Verifica que la lección pertenece al curso
-        abort_unless($lesson->course_id === $course->id, 403);
+        $user = auth()->user();
+        abort_unless($user->courses()->where('course_id', $course->id)->exists(), 403);
+        abort_unless((int) $lesson->course_id === (int) $course->id, 404);
+        abort_unless($course->canAccessLesson($user, $lesson), 403, 'Debes pagar el curso para completar esta lección.');
 
-        auth()->user()->completedLessons()->syncWithoutDetaching([$lesson->id]);
+        $user->completedLessons()->syncWithoutDetaching([$lesson->id]);
 
-        return redirect()->route('courses.progress', [
+        return redirect()->route('alumno.courses.progress', [
             'course' => $course->id,
             'lesson' => $lesson->id,
         ])->with('success', '¡Clase marcada como completada!');
