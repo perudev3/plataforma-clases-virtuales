@@ -81,7 +81,7 @@ class DocenteController extends Controller
             Storage::disk('public')->delete($docente->photo);
         }
 
-        $docente->courses()->detach();
+        $docente->teachingCourses()->detach();
         $docente->delete();
 
         return redirect()->route('docentes.index')->with('success', 'Docente eliminado correctamente.');
