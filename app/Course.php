@@ -84,7 +84,7 @@ class Course extends Model
             return true;
         }
 
-        return $lesson->order <= 2;
+        return (bool) $lesson->is_preview;
     }
 
     public function reviews()
