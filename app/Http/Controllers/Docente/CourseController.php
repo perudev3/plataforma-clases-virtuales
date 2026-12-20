@@ -13,7 +13,12 @@ class CourseController extends Controller
 {
     public function index()
     {
-        $courses = Course::where('user_id', Auth::id())->get();
+        $user = Auth::user();
+        $courses = Course::where('user_id', Auth::id())
+            ->orWhereHas('teachers', function ($query) use ($user) {
+                $query->where('users.id', $user->id);
+            })
+            ->latest()->get();
         return view('docente.courses.index', compact('courses'));
     }
 
