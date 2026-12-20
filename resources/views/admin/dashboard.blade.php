@@ -230,6 +230,25 @@
     <span class="badge-admin">Admin</span>
   </div>
 
+  <div class="stats-row">
+    <div class="stat-card">
+      <p class="stat-label">Estudiantes</p>
+      <p class="stat-value cyan">{{ $studentsCount }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Docentes</p>
+      <p class="stat-value">{{ $teachersCount }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Cursos</p>
+      <p class="stat-value gold">{{ $coursesCount }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Pagos confirmados</p>
+      <p class="stat-value">{{ $paidOrdersCount }}</p>
+    </div>
+  </div>
+
   {{-- Módulos --}}
   <p class="section-label">Módulos</p>
   <div class="cards-grid">
@@ -242,6 +261,17 @@
       <p class="mod-desc">Registrar, editar y administrar el equipo docente.</p>
       <div class="mod-actions">
         <a href="{{ route('docentes.index') }}" class="btn-nav primary">Gestionar docentes</a>
+      </div>
+    </div>
+
+    <div class="mod-card">
+      <div class="mod-icon gold">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-7 7-7"/><path d="M16 11a4 4 0 1 0 0-8"/><path d="M15 14c4 0 7 2.5 7 6"/></svg>
+      </div>
+      <p class="mod-title">Estudiantes</p>
+      <p class="mod-desc">Consultar inscripciones, revisar pagos y administrar alumnos.</p>
+      <div class="mod-actions">
+        <a href="{{ route('admin.students.index') }}" class="btn-nav primary">Gestionar estudiantes</a>
       </div>
     </div>
 
@@ -266,6 +296,7 @@
   <div class="quick-row">
     <a href="{{ route('courses.create') }}" class="quick-btn">+ Nuevo curso</a>
     <a href="{{ route('docentes.index') }}" class="quick-btn">+ Nuevo docente</a>
+    <a href="{{ route('admin.students.index') }}" class="quick-btn">Ver estudiantes</a>
     <span class="quick-btn"><span class="status-dot"></span>Sistema activo</span>
   </div>
 
