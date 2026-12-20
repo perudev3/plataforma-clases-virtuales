@@ -7,12 +7,14 @@ class AdminUserSeeder extends Seeder
 {
     public function run()
     {
-        User::create([
-            'name' => 'Administrador',
-            'lastname' => 'ESIPEC',
-            'email' => 'admin@esipec.pe',
-            'whatsapp' => '123456789',
-            'role' => 'admin',
-        ]);
+        User::updateOrCreate(
+            ['email' => 'admin@esipec.pe'],
+            [
+                'name' => 'Administrador',
+                'lastname' => 'ESIPEC',
+                'whatsapp' => '123456789',
+                'role' => 'admin',
+            ]
+        );
     }
 }
