@@ -37,6 +37,9 @@ Route::get('/checkout/{course}', 'CheckoutController@show')->name('checkout');
 
 Route::post('/izipay/webhook', 'CheckoutController@webhook')->name('izipay.webhook');
 
+Route::get('/verificar-certificado', 'CertificateController@lookup')->name('certificates.lookup');
+Route::get('/verificar-certificado/{code}', 'CertificateController@verify')->name('certificates.verify');
+
 Route::get('/login/verify', 'Auth\LoginController@verify')->middleware('signed')->name('login.verify');
 
 Auth::routes();
@@ -125,6 +128,9 @@ Route::middleware(['auth', 'role:student'])
 
         // Pagar el curso
         Route::post('/curso/{course}/checkout', 'CheckoutController@pay')->name('checkout.pay');
+
+        // Certificados del alumno
+        Route::get('/certificados/{certificate}', 'CertificateController@show')->name('certificates.show');
 
         Route::post('/courses/{course}/review', 'WelcomeController@storeStart')->name('reviews.store');
         
