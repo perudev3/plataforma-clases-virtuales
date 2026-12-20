@@ -76,6 +76,40 @@ class PlatformAccessTest extends TestCase
         ]);
     }
 
+
+    public function test_trial_student_cannot_complete_a_locked_lesson()
+    {
+        $admin = factory(User::class)->create(['role' => 'admin']);
+        $student = factory(User::class)->create(['role' => 'student']);
+        $course = $this->createCourse($admin);
+
+        $student->courses()->attach($course->id, [
+            'enrolled_at' => now(),
+            'is_paid' => false,
+        ]);
+
+        $lesson = Syllabus::create([
+            'course_id' => $course->id,
+            'title' => 'Clase bloqueada',
+            'description' => 'Contenido de pago',
+            'duration' => 30,
+            'type' => 'video',
+            'video_url' => 'https://www.youtube.com/watch?v=abcdefghijk',
+            'is_preview' => false,
+            'order' => 4,
+        ]);
+
+        $this->actingAs($student)
+            ->post(route('alumno.lessons.complete', [$course->id, $lesson->id]))
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('lesson_user', [
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+            'syllabus_id' => $lesson->id,
+        ]);
+    }
+
     public function test_completed_lesson_persists_its_course_relationship()
     {
         $admin = factory(User::class)->create(['role' => 'admin']);
