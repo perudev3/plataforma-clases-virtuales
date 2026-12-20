@@ -15,6 +15,7 @@ class Course extends Model
         'is_paid',
         'price',
         'discount_price',
+        'price_display',
         'currency',
         'start_date',
         'duration_weeks',
