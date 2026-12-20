@@ -78,6 +78,11 @@
                             class="btn btn-outline-warning btn-sm btn-action">
                             ✏️ Editar
                         </a>
+                        <form method="POST" action="{{ route('syllabus.destroy', [$course, $item]) }}" onsubmit="return confirm('¿Eliminar este tema y su material?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-outline-danger btn-sm btn-action">Eliminar</button>
+                        </form>
                         @if($item->type === 'video')
                         <a href="{{ asset('Laravel/public/storage/'.$item->video_url) }}"
                            target="_blank"
