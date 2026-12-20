@@ -62,23 +62,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
         ->name('courses.update');
 
 
-    //MODULO CRUD SILABOS DEL CURSO
-    Route::get('/cursos/{course}/syllabus', 'Docente\SyllabusController@index')
-            ->name('syllabus.index');
-
-    Route::get('/cursos/{course}/syllabus/create', 'Docente\SyllabusController@create')
-            ->name('syllabus.create');
-
-    Route::post('/cursos/{course}/syllabus', 'Docente\SyllabusController@store')
-            ->name('syllabus.store');
-
-    Route::get('/cursos/{course}/syllabus/{syllabus}/edit', 'Docente\SyllabusController@edit')
-            ->name('syllabus.edit');
-    
-    Route::put('/cursos/{course}/syllabus/{syllabus}', 'Docente\SyllabusController@update')
-            ->name('syllabus.update');
-
-
     //MODULO CRUD DOCENTE 
     Route::resource('docentes', 'Admin\DocenteController');
     
@@ -89,6 +72,25 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 	Route::patch('/estudiantes/{student}/cursos/{courseId}/paid', 'Admin\StudentController@togglePaid')->name('admin.students.toggle-paid');
 });
 
+
+
+/*
+|--------------------------------------------------------------------------
+| Gestión de sílabos compartida entre administración y docentes asignados
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:admin,teacher'])->prefix('admin')->group(function () {
+    Route::get('/cursos/{course}/syllabus', 'Docente\SyllabusController@index')->name('syllabus.index');
+    Route::get('/cursos/{course}/syllabus/create', 'Docente\SyllabusController@create')->name('syllabus.create');
+    Route::post('/cursos/{course}/syllabus', 'Docente\SyllabusController@store')->name('syllabus.store');
+    Route::get('/cursos/{course}/syllabus/{syllabus}/edit', 'Docente\SyllabusController@edit')->name('syllabus.edit');
+    Route::put('/cursos/{course}/syllabus/{syllabus}', 'Docente\SyllabusController@update')->name('syllabus.update');
+});
+
+/* Panel de cursos asignados al docente */
+Route::middleware(['auth', 'role:teacher'])->prefix('docente')->name('docente.')->group(function () {
+    Route::get('/cursos', 'Docente\CourseController@index')->name('courses.index');
+});
 
 Route::middleware(['auth', 'role:student'])
     ->prefix('alumno')
