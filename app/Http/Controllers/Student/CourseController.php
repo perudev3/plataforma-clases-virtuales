@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Course;
 use App\Syllabus;
+use App\Certificate;
 use Illuminate\Http\Request;
 
 class CourseController extends Controller
@@ -97,6 +98,25 @@ class CourseController extends Controller
         $user->completedLessons()->syncWithoutDetaching([
             $lesson->id => ['course_id' => $course->id],
         ]);
+
+        $totalLessons = $course->syllabus()->count();
+        $completedLessons = $user->completedLessons()
+            ->wherePivot('course_id', $course->id)
+            ->count();
+
+        if ($course->has_certificate && $totalLessons > 0
+            && $completedLessons >= $totalLessons && $course->isPaidBy($user)) {
+            $certificate = Certificate::firstOrCreate(
+                ['user_id' => $user->id, 'course_id' => $course->id],
+                [
+                    'code' => 'ESIPEC-' . strtoupper(bin2hex(random_bytes(6))),
+                    'issued_at' => now(),
+                ]
+            );
+
+            return redirect()->route('alumno.certificates.show', $certificate->id)
+                ->with('success', '¡Felicitaciones! Has completado el curso y tu certificado está disponible.');
+        }
 
         return redirect()->route('alumno.courses.progress', [
             'course' => $course->id,
