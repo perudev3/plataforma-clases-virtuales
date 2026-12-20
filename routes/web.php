@@ -130,6 +130,7 @@ Route::middleware(['auth', 'role:student'])
         Route::post('/curso/{course}/checkout', 'CheckoutController@pay')->name('checkout.pay');
 
         // Certificados del alumno
+        Route::get('/mis-certificados', 'CertificateController@index')->name('certificates.index');
         Route::get('/certificados/{certificate}', 'CertificateController@show')->name('certificates.show');
 
         Route::post('/courses/{course}/review', 'WelcomeController@storeStart')->name('reviews.store');
