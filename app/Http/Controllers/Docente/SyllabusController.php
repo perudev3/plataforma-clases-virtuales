@@ -77,6 +77,20 @@ class SyllabusController extends Controller
         return view('docente.syllabus.edit', compact('course', 'syllabus'));
     }
 
+    public function destroy(Course $course, Syllabus $syllabus)
+    {
+        $this->authorizeCourse($course);
+        abort_unless((int) $syllabus->course_id === (int) $course->id, 404);
+
+        if ($syllabus->pdf) {
+            Storage::disk('public')->delete($syllabus->pdf);
+        }
+
+        $syllabus->delete();
+
+        return redirect()->route('syllabus.index', $course)->with('success', 'Tema eliminado correctamente.');
+    }
+
     public function update(Request $request, Course $course, Syllabus $syllabus)
     {
         $this->authorizeCourse($course);
