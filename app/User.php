@@ -45,6 +45,7 @@ class User extends Authenticatable
     public function completedLessons()
     {
         return $this->belongsToMany(\App\Syllabus::class, 'lesson_user', 'user_id', 'syllabus_id')
+                    ->withPivot('course_id')
                     ->withTimestamps();
     }
 
