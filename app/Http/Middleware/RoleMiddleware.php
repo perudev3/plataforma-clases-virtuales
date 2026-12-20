@@ -7,13 +7,14 @@ use Illuminate\Support\Facades\Auth;
 
 class RoleMiddleware
 {
-    public function handle($request, Closure $next, $role)
+    public function handle($request, Closure $next, $roles)
     {
         if (!Auth::check()) {
             return redirect()->route('login');
         }
 
-        if (Auth::user()->role !== $role) {
+        $allowedRoles = array_map('trim', explode(',', $roles));
+        if (!in_array(Auth::user()->role, $allowedRoles, true)) {
             abort(403);
         }
 
