@@ -31,7 +31,10 @@ class CheckoutController extends Controller
     public function show(Course $course)
     {
         $user = auth()->user();
-        abort_unless($user && $user->role === 'student', 403);
+        if (!$user) {
+            return redirect()->guest(route('login'));
+        }
+        abort_unless($user->role === 'student', 403);
         abort_unless($course->status, 404);
 
         if (!$course->is_paid || $course->isPaidBy($user)) {
