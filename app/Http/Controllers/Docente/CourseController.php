@@ -8,6 +8,7 @@ use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CourseController extends Controller
@@ -124,6 +125,30 @@ class CourseController extends Controller
         $course   = Course::with('teachers')->findOrFail($id);
         $docentes = User::where('role', 'teacher')->orderBy('name')->get();
         return view('docente.courses.edit', compact('course', 'docentes'));
+    }
+
+    public function destroy($id)
+    {
+        $course = Course::findOrFail($id);
+
+        foreach ($course->syllabus as $lesson) {
+            if ($lesson->pdf) {
+                Storage::disk('public')->delete($lesson->pdf);
+            }
+        }
+
+        if ($course->image) {
+            File::delete(public_path('storage/' . $course->image));
+        }
+        if ($course->banner) {
+            File::delete(public_path('storage/' . $course->banner));
+        }
+
+        $course->teachers()->detach();
+        $course->students()->detach();
+        $course->delete();
+
+        return redirect()->route('courses.index')->with('success', 'Curso eliminado correctamente.');
     }
 
     public function update(Request $request, $id)
