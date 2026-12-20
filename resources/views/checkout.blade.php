@@ -604,8 +604,12 @@
                         <li>✔ Clases en vivo con docentes especialistas</li>
                         <li>✔ Acceso a todas las grabaciones</li>
                         <li>✔ Materiales de estudio descargables</li>
-                        <li>✔ Certificación por 240 horas académicas</li>
-                        <li>✔ Diploma verificable con código QR</li>
+                        @if($course->has_certificate)
+                            <li>✔ Certificado por {{ $course->hours ?: 240 }} horas académicas</li>
+                        @endif
+                        @if($course->has_qr)
+                            <li>✔ Diploma verificable con código QR</li>
+                        @endif
                         <li>✔ Acceso ilimitado al contenido</li>
                     </ul>
 
@@ -631,8 +635,8 @@
                     </p>
 
                     <ul style="list-style:none; padding:0;">
-                        <li>✔ 3 clases en vivo</li>
-                        <li>✔ 3 clases grabadas</li>
+                        <li>✔ Clases gratuitas habilitadas por el docente</li>
+                        <li>✔ Material de muestra disponible</li>
                         <li>✔ Aviso de nuevos cursos</li>
                     </ul>
 
