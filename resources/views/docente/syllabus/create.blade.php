@@ -73,10 +73,11 @@
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Duración</label>
                         <input
-                            type="text"
+                            type="number"
+                            min="0"
                             name="duration"
                             class="form-control"
-                            placeholder="Ej: 1h 30min">
+                            placeholder="Duración en minutos">
                     </div>
 
                     <!-- TIPO -->
