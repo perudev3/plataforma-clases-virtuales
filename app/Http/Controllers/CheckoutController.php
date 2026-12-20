@@ -121,14 +121,13 @@ class CheckoutController extends Controller
         }
 
         DB::transaction(function () use ($user, $course) {
-            $user->courses()->syncWithoutDetaching([
-                $course->id => [
-                    'enrolled_at' => now(),
-                    'is_paid' => true,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ],
-            ]);
+            $pivot = $user->courses()->where('course_id', $course->id)->exists();
+            $values = ['enrolled_at' => now(), 'is_paid' => true, 'updated_at' => now()];
+            if ($pivot) {
+                $user->courses()->updateExistingPivot($course->id, $values);
+            } else {
+                $user->courses()->attach($course->id, $values + ['created_at' => now()]);
+            }
         });
 
         return response('OK', 200);
