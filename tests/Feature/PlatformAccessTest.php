@@ -49,6 +49,20 @@ class PlatformAccessTest extends TestCase
         $this->get($loginUrl)->assertForbidden();
     }
 
+
+    public function test_teacher_can_open_assigned_courses_panel()
+    {
+        $teacher = factory(User::class)->create(['role' => 'teacher']);
+
+        $this->actingAs($teacher)
+            ->get(route('docente.courses.index'))
+            ->assertOk();
+
+        $this->actingAs($teacher)
+            ->get(route('docente.dashboard'))
+            ->assertRedirect(route('docente.courses.index'));
+    }
+
     public function test_paid_course_trial_enrollment_never_marks_the_course_as_paid()
     {
         $admin = factory(User::class)->create(['role' => 'admin']);
