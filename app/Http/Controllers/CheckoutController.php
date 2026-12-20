@@ -60,6 +60,11 @@ class CheckoutController extends Controller
             return back()->with('error', 'El precio del curso no es válido.');
         }
 
+        if (!$user->dni || !$user->whatsapp || !$user->name || !$user->lastname) {
+            return redirect()->route('alumno.perfil')
+                ->with('error', 'Completa tu DNI y número de WhatsApp en el perfil antes de pagar.');
+        }
+
         $currency = strtoupper($course->currency ?: 'PEN');
         $orderId = 'COURSE_' . $course->id . '_USER_' . $user->id . '_' . strtoupper(bin2hex(random_bytes(6)));
 
@@ -79,7 +84,16 @@ class CheckoutController extends Controller
                     'amount' => $amountInCents,
                     'currency' => $currency,
                     'orderId' => $orderId,
-                    'customer' => ['email' => $user->email],
+                    'customer' => [
+                        'email' => $user->email,
+                        'billingDetails' => [
+                            'firstName' => $user->name,
+                            'lastName' => $user->lastname,
+                            'phoneNumber' => $user->whatsapp,
+                            'identityType' => 'DNI',
+                            'identityCode' => $user->dni,
+                        ],
+                    ],
                 ]);
         } catch (\Throwable $exception) {
             $order->update(['status' => 'failed']);
