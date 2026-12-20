@@ -93,7 +93,7 @@ php artisan optimize:clear
 ~~~
 
 4. Configura el correo antes de iniciar sesión. El campus utiliza enlaces de acceso firmados, de un solo uso y con vencimiento de 10 minutos. No se utiliza el correo como contraseña.
-5. El administrador inicial se crea con el correo admin@esipec.pe. El acceso se completa desde el enlace que llega a ese buzón.
+5. El administrador inicial se crea con el correo definido en ADMIN_EMAIL (por defecto admin@esipec.pe). El acceso se completa desde el enlace que llega a ese buzón.
 
 ### Pagos Izipay
 
@@ -119,3 +119,8 @@ Las pruebas de acceso, inscripción y progreso están en tests/Feature/PlatformA
 ~~~bash
 vendor/bin/phpunit
 ~~~
+
+
+### Certificados digitales
+
+Cuando un estudiante completa todas las lecciones de un curso que incluye certificación y tiene su pago confirmado (o está inscrito en un curso gratuito), el sistema emite un certificado único. El estudiante puede consultarlo en Mis certificados, imprimirlo o guardarlo como PDF desde el navegador. Si el curso tiene QR habilitado, el certificado muestra un código QR que dirige a la verificación pública. La página principal incluye un formulario para consultar el código de cualquier certificado.
