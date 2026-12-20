@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
@@ -19,8 +20,8 @@ class ProfileController extends Controller
     $user = auth()->user();
 
     $request->validate([
-        'email' => 'required|email',
-        'photo' => 'nullable|image'
+        'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+        'photo' => 'nullable|image|max:5120'
     ]);
 
     $user->email = $request->email;
