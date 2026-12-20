@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Course;
+use App\Certificate;
 use App\Mail\LoginLinkMail;
 use App\Syllabus;
 use App\User;
@@ -161,5 +162,10 @@ class PlatformAccessTest extends TestCase
             'user_id' => $student->id,
             'course_id' => $course->id,
         ]);
+
+        $certificate = Certificate::where('user_id', $student->id)->where('course_id', $course->id)->firstOrFail();
+        $this->get(route('certificates.verify', $certificate->code))
+            ->assertOk()
+            ->assertSee('Certificado válido');
     }
 }
