@@ -92,6 +92,7 @@ Route::middleware(['auth', 'role:admin,teacher'])->prefix('admin')->group(functi
 
 /* Panel de cursos asignados al docente */
 Route::middleware(['auth', 'role:teacher'])->prefix('docente')->name('docente.')->group(function () {
+    Route::get('/dashboard', 'Docente\DashboardController@index')->name('dashboard');
     Route::get('/cursos', 'Docente\CourseController@index')->name('courses.index');
 });
 
