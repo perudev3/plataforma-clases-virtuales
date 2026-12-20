@@ -168,4 +168,56 @@ class PlatformAccessTest extends TestCase
             ->assertOk()
             ->assertSee('Certificado válido');
     }
+
+    public function test_free_course_allows_all_enrolled_lessons_and_issues_certificate()
+    {
+        $admin = factory(User::class)->create(['role' => 'admin']);
+        $student = factory(User::class)->create(['role' => 'student']);
+        $course = $this->createCourse($admin, [
+            'is_paid' => false,
+            'has_certificate' => true,
+        ]);
+
+        $student->courses()->attach($course->id, [
+            'enrolled_at' => now(),
+            'is_paid' => true,
+        ]);
+
+        $lesson = Syllabus::create([
+            'course_id' => $course->id,
+            'title' => 'Clase gratuita',
+            'description' => 'Contenido',
+            'duration' => 30,
+            'type' => 'video',
+            'video_url' => 'https://www.youtube.com/watch?v=abcdefghijk',
+            'is_preview' => false,
+            'order' => 1,
+        ]);
+
+        $this->assertTrue($course->canAccessLesson($student, $lesson));
+
+        $this->actingAs($student)
+            ->post(route('alumno.lessons.complete', [$course->id, $lesson->id]))
+            ->assertRedirect(route('alumno.certificates.show', Certificate::where('user_id', $student->id)->value('id')));
+
+        $this->assertDatabaseHas('certificates', [
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+        ]);
+    }
+
+    public function test_paid_status_is_checked_against_the_correct_course_enrollment()
+    {
+        $admin = factory(User::class)->create(['role' => 'admin']);
+        $student = factory(User::class)->create(['role' => 'student']);
+        $course = $this->createCourse($admin);
+
+        $student->courses()->attach($course->id, [
+            'enrolled_at' => now(),
+            'is_paid' => true,
+        ]);
+
+        $this->assertTrue($course->isPaidBy($student));
+    }
+
 }
