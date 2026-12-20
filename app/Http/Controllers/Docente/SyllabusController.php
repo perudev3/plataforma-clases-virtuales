@@ -14,11 +14,10 @@ class SyllabusController extends Controller
     {
         $user = auth()->user();
         $isAdmin = $user && $user->role === 'admin';
-        $isOwner = $user && (int) $course->user_id === (int) $user->id;
         $isAssignedTeacher = $user && $user->role === 'teacher'
             && $course->teachers()->where('users.id', $user->id)->exists();
 
-        abort_unless($isAdmin || $isOwner || $isAssignedTeacher, 403, 'No tienes permiso para gestionar este curso.');
+        abort_unless($isAdmin || $isAssignedTeacher, 403, 'No tienes permiso para gestionar este curso.');
     }
 
     private function validateLesson(Request $request, $isUpdate = false)
