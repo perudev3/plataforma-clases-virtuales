@@ -58,7 +58,7 @@ class RegisterController extends Controller
             'lastname' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'dni' => ['required', 'digits:8', 'unique:users,dni'],
-            'whatsapp' => ['required', 'string', 'max:20'],
+            'whatsapp' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9\s\-]{8,20}$/'],
             'terms' => ['accepted'],
         ]);
     }
