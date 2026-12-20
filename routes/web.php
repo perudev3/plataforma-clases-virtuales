@@ -13,17 +13,17 @@ Route::get('/mision_vision', function () {
 });
 
 Route::get('/especializaciones', function () {
-    $programas = \App\Course::where('programa', 'especializacion')->paginate(12); 
+    $programas = \App\Course::where('programa', 'especializacion')->where('status', true)->paginate(12); 
     return view('especializaciones.index', compact('programas'))->with('title', 'Cursos');
 })->name('especializaciones.index');
 
 Route::get('/diplomados', function () {
-    $programas = \App\Course::where('programa', 'diplomado')->paginate(12); 
+    $programas = \App\Course::where('programa', 'diplomado')->where('status', true)->paginate(12); 
     return view('diplomados.index', compact('programas'))->with('title', 'Cursos');
 })->name('diplomados.index');
 
 Route::get('/cursos', function () {
-    $programas = \App\Course::where('programa', 'curso')->paginate(12); 
+    $programas = \App\Course::where('programa', 'curso')->where('status', true)->paginate(12); 
     return view('cursos.index', compact('programas'))->with('title', 'Cursos');
 })->name('cursos.index');
 
