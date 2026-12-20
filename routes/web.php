@@ -28,7 +28,7 @@ Route::get('/cursos', function () {
 })->name('cursos.index');
 
 Route::get('/seminarios', function () {
-    $programas = \App\Course::where('programa', 'curso')->paginate(12); 
+    $programas = \App\Course::where('programa', 'seminario')->where('status', true)->paginate(12); 
     return view('seminarios.index', compact('programas'))->with('title', 'Cursos');
 })->name('seminarios.index');
 
