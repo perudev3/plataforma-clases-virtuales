@@ -87,6 +87,7 @@ Route::middleware(['auth', 'role:admin,teacher'])->prefix('admin')->group(functi
     Route::post('/cursos/{course}/syllabus', 'Docente\SyllabusController@store')->name('syllabus.store');
     Route::get('/cursos/{course}/syllabus/{syllabus}/edit', 'Docente\SyllabusController@edit')->name('syllabus.edit');
     Route::put('/cursos/{course}/syllabus/{syllabus}', 'Docente\SyllabusController@update')->name('syllabus.update');
+    Route::delete('/cursos/{course}/syllabus/{syllabus}', 'Docente\SyllabusController@destroy')->name('syllabus.destroy');
 });
 
 /* Panel de cursos asignados al docente */
