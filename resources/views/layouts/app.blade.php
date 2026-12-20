@@ -463,6 +463,9 @@
                 <a class="sidebar-link" href="{{ route('alumno.mis-courses') }}">
                     <span class="sidebar-icon">🎓</span> Mis Cursos
                 </a>
+                <a class="sidebar-link" href="{{ route('alumno.certificates.index') }}">
+                    <span class="sidebar-icon">📜</span> Mis Certificados
+                </a>
                 <a class="sidebar-link" href="{{ route('alumno.perfil') }}">
 		    <span class="sidebar-icon">👤</span> Mi Perfil
 		</a>
