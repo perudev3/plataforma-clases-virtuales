@@ -66,7 +66,7 @@
                     <!-- DURACION -->
                     <div class="col-md-4">
                         <label class="form-label">Duración</label>
-                        <input type="text" name="duration"
+                        <input type="number" min="0" name="duration"
                                class="form-control"
                                value="{{ $syllabus->duration }}">
                     </div>
