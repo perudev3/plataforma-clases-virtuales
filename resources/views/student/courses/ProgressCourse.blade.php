@@ -131,6 +131,9 @@
                     <div class="video-placeholder d-flex flex-column align-items-center justify-content-center">
                         <span style="font-size:52px; opacity:.4;">🎬</span>
                         <p class="text-white-50 mt-2 mb-0 small">Video no disponible</p>
+                        @if($currentLesson->zoom_link)
+                            <a href="{{ $currentLesson->zoom_link }}" target="_blank" rel="noopener noreferrer" class="btn-pay mt-3">Entrar a clase en Zoom</a>
+                        @endif
                     </div>
                 @endif
 
@@ -236,7 +239,7 @@
                         @php
                             $isActive = $currentLesson && $lesson->id === $currentLesson->id;
                             $isDone   = $lesson->isCompletedBy(auth()->user());
-                            $isLocked = !$isPaid && $lesson->order > 2;
+                            $isLocked = !$isPaid && !$lesson->is_preview;
                             $hasPdf   = !empty($lesson->pdf);
                             $accordionId = 'lesson-acc-' . $lesson->id;
                             // Abrir automáticamente la lección activa si tiene PDF
@@ -417,7 +420,7 @@
                 @if(!$isPaid)
                     <div class="px-4 pb-3">
                         <div class="unlock-alert small text-center mb-0">
-                            🔒 {{ $syllabus->count() - 2 }} clases bloqueadas.
+                            🔒 {{ $syllabus->where('is_preview', false)->count() }} clases bloqueadas.
                             <form action="{{ route('alumno.checkout.pay', $course->id) }}" method="POST" class="mt-2">
                                 @csrf
                                 <button type="submit" class="btn-pay btn-pay--sm">
