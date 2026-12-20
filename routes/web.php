@@ -37,6 +37,8 @@ Route::get('/checkout/{course}', 'CheckoutController@show')->name('checkout');
 
 Route::post('/izipay/webhook', 'CheckoutController@webhook')->name('izipay.webhook');
 
+Route::get('/login/verify', 'Auth\LoginController@verify')->middleware('signed')->name('login.verify');
+
 Auth::routes();
 Route::get('/home', 'HomeController@index')->name('home');
 
