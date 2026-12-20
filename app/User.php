@@ -36,6 +36,12 @@ class User extends Authenticatable
             ->withTimestamps();
     }
 
+    public function teachingCourses()
+    {
+        return $this->belongsToMany(Course::class, 'course_teacher', 'teacher_id', 'course_id')
+            ->withPivot('role')->withTimestamps();
+    }
+
     public function completedLessons()
     {
         return $this->belongsToMany(\App\Syllabus::class, 'lesson_user', 'user_id', 'syllabus_id')
