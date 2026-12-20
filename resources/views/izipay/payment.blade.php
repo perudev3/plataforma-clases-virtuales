@@ -409,7 +409,7 @@
 
 <script type="text/javascript"
     src="https://static.micuentaweb.pe/static/js/krypton-client/V4.0/stable/kr-payment-form.min.js"
-    kr-public-key="{{ config('services.izipay.key_public_test') }}">
+    kr-public-key="{{ $publicKey }}">
 </script>
 
 
