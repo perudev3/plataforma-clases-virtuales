@@ -74,14 +74,14 @@ class Course extends Model
     public function isPaidBy(User $user): bool
     {
         return $this->users()
-            ->where('user_id', $user->id)
+            ->wherePivot('user_id', $user->id)
             ->wherePivot('is_paid', true)
             ->exists();
     }
 
     public function canAccessLesson(User $user, Syllabus $lesson): bool
     {
-        if ($this->isPaidBy($user)) {
+        if (!$this->is_paid || $this->isPaidBy($user)) {
             return true;
         }
 
