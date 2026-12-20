@@ -21,16 +21,16 @@ class SyllabusController extends Controller
         abort_unless($isAdmin || $isOwner || $isAssignedTeacher, 403, 'No tienes permiso para gestionar este curso.');
     }
 
-    private function validateLesson(Request $request)
+    private function validateLesson(Request $request, $isUpdate = false)
     {
         return $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string|max:5000',
             'duration' => 'nullable|integer|min:0|max:10000',
             'type' => 'required|in:video,pdf,zoom,text',
-            'video_url' => 'nullable|url|max:2000',
-            'zoom_link' => 'nullable|url|max:2000',
-            'pdf' => 'nullable|file|mimes:pdf|max:20480',
+            'video_url' => 'required_if:type,video|nullable|url|max:255',
+            'zoom_link' => 'required_if:type,zoom|nullable|url|max:255',
+            'pdf' => ($isUpdate ? 'nullable' : 'required_if:type,pdf|nullable') . '|file|mimes:pdf|max:20480',
             'is_preview' => 'nullable|boolean',
             'order' => 'nullable|integer|min:0|max:10000',
         ]);
@@ -82,7 +82,10 @@ class SyllabusController extends Controller
         $this->authorizeCourse($course);
         abort_unless((int) $syllabus->course_id === (int) $course->id, 404);
 
-        $data = $this->validateLesson($request);
+        $data = $this->validateLesson($request, true);
+        if ($data['type'] === 'pdf' && !$request->hasFile('pdf') && !$syllabus->pdf) {
+            return back()->withErrors(['pdf' => 'Debes adjuntar el archivo PDF.'])->withInput();
+        }
         if ($data['type'] !== 'video') {
             $data['video_url'] = null;
         }
