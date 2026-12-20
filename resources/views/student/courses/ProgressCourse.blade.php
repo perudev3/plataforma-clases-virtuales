@@ -5,6 +5,7 @@
 
     @php
         $isPaid = $course->isPaidBy(auth()->user());
+    $contains = function ($text, $needle) { return strpos($text, $needle) !== false; };
     @endphp
 
     {{-- ══════════════════════════════════════════
@@ -71,27 +72,27 @@
                         $url = $currentLesson->video_url;
                     @endphp
 
-                    @if(str_contains($url, 'youtube.com') ||
-                        str_contains($url, 'youtu.be') ||
-                        str_contains($url, 'vimeo.com'))
+                    @if($contains($url, 'youtube.com') ||
+                        $contains($url, 'youtu.be') ||
+                        $contains($url, 'vimeo.com'))
 
                         @php
                             $embedBase = $url;
 
-                            if (str_contains($url, 'youtube.com/watch')) {
+                            if ($contains($url, 'youtube.com/watch')) {
                                 parse_str(parse_url($url, PHP_URL_QUERY), $ytParams);
                                 $videoId   = $ytParams['v'] ?? '';
                                 $embedBase = 'https://www.youtube-nocookie.com/embed/' . $videoId;
-                            } elseif (str_contains($url, 'youtu.be/')) {
+                            } elseif ($contains($url, 'youtu.be/')) {
                                 $videoId   = basename(parse_url($url, PHP_URL_PATH));
                                 $embedBase = 'https://www.youtube-nocookie.com/embed/' . $videoId;
-                            } elseif (str_contains($url, 'vimeo.com/')) {
+                            } elseif ($contains($url, 'vimeo.com/')) {
                                 $videoId   = basename(parse_url($url, PHP_URL_PATH));
                                 $embedBase = 'https://player.vimeo.com/video/' . $videoId;
                             }
 
                             $appUrl    = rtrim(config('app.url'), '/');
-                            $separator = str_contains($embedBase, '?') ? '&' : '?';
+                            $separator = $contains($embedBase, '?') ? '&' : '?';
                             $embedUrl  = $embedBase . $separator
                                     . 'rel=0'
                                     . '&modestbranding=1'
