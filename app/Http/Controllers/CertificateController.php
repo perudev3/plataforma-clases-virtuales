@@ -7,6 +7,16 @@ use Illuminate\Http\Request;
 
 class CertificateController extends Controller
 {
+    public function index()
+    {
+        $certificates = Certificate::with('course')
+            ->where('user_id', auth()->id())
+            ->latest('issued_at')
+            ->get();
+
+        return view('certificates.index', compact('certificates'));
+    }
+
     public function lookup(Request $request)
     {
         $data = $request->validate([
