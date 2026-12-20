@@ -81,7 +81,9 @@ class CourseController extends Controller
         abort_unless((int) $lesson->course_id === (int) $course->id, 404);
         abort_unless($course->canAccessLesson($user, $lesson), 403, 'Debes pagar el curso para completar esta lección.');
 
-        $user->completedLessons()->syncWithoutDetaching([$lesson->id]);
+        $user->completedLessons()->syncWithoutDetaching([
+            $lesson->id => ['course_id' => $course->id],
+        ]);
 
         return redirect()->route('alumno.courses.progress', [
             'course' => $course->id,
