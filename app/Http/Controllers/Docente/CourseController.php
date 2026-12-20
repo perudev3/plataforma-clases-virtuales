@@ -43,16 +43,14 @@ class CourseController extends Controller
             'price' => 'required_if:is_paid,1|nullable|numeric|min:0',
             'discount_price' => 'required_if:price_display,discount|nullable|numeric|min:0|lte:price',
             'price_display' => 'nullable|in:regular,discount',
-            'modality' => 'nullable|string|max:100',
-            'has_certificate' => 'nullable|boolean',
-            'certificate_type' => 'nullable|string|max:100',
-            'is_featured' => 'nullable|boolean',
+            'currency' => 'nullable|in:PEN,USD',
             'start_date' => 'nullable|date',
             'duration_weeks' => 'nullable|integer|min:0|max:520',
             'hours' => 'nullable|integer|min:0|max:10000',
             'start_time' => 'nullable|date_format:H:i',
             'end_time' => 'nullable|date_format:H:i',
             'class_days' => 'nullable|string|max:255',
+            'currency' => 'nullable|in:PEN,USD',
             'modality' => 'nullable|string|max:100',
             'has_certificate' => 'nullable|boolean',
             'certificate_type' => 'nullable|string|max:100',
@@ -111,12 +109,12 @@ class CourseController extends Controller
             'modality'         => $request->modality,
             'has_certificate'  => $request->has_certificate,
             'certificate_type' => $request->certificate_type,
-            'discount_price'   => $request->discount_price,
+            'discount_price'   => $request->is_paid ? $request->discount_price : null,
             'end_time'         => $request->end_time,
             'is_paid'          => $request->is_paid,
             'price'            => $request->is_paid ? $request->price : null,
-            'currency'         => $request->currency,
-            'price_display'    => $request->is_paid ? ($request->price_display ?? 'regular') : null, // ★ NUEVO
+            'currency'         => $request->currency ?: 'PEN',
+            'price_display'    => $request->is_paid ? ($request->price_display ?? 'regular') : 'regular', // ★ NUEVO
             'promo_video'      => $request->promo_video,
             'image'            => $imagePath,
             'banner'           => $bannerPath,
@@ -184,7 +182,7 @@ class CourseController extends Controller
             'programa' => 'required|in:curso,diplomado,especializacion,seminario',
             'is_paid' => 'nullable|boolean',
             'price' => 'required_if:is_paid,1|nullable|numeric|min:0',
-            'discount_price' => 'nullable|numeric|min:0',
+            'discount_price' => 'required_if:price_display,discount|nullable|numeric|min:0|lte:price',
             'price_display' => 'nullable|in:regular,discount',
             'start_date' => 'nullable|date',
             'duration_weeks' => 'nullable|integer|min:0|max:520',
@@ -216,9 +214,9 @@ class CourseController extends Controller
         $course->modality         = $request->modality;
         $course->is_paid          = $request->is_paid;
         $course->price            = $request->is_paid ? $request->price : null;
-        $course->discount_price   = $request->discount_price;
-        $course->currency         = $request->currency;
-        $course->price_display    = $request->is_paid ? ($request->price_display ?? 'regular') : null; // ★ NUEVO
+        $course->discount_price   = $request->is_paid ? $request->discount_price : null;
+        $course->currency         = $request->currency ?: 'PEN';
+        $course->price_display    = $request->is_paid ? ($request->price_display ?? 'regular') : 'regular'; // ★ NUEVO
         $course->has_certificate  = $request->has_certificate;
         $course->certificate_type = $request->certificate_type;
         $course->promo_video      = $request->promo_video;
@@ -231,8 +229,10 @@ class CourseController extends Controller
                 if (File::exists($old)) File::delete($old);
             }
             $file = $request->file('image');
-            $name = time().'_'.$file->getClientOriginalName();
-            $file->move(public_path('storage/courses'), $name);
+            $name = $file->hashName();
+            $destination = public_path('storage/courses');
+            if (!File::exists($destination)) File::makeDirectory($destination, 0755, true);
+            $file->move($destination, $name);
             $course->image = 'courses/'.$name;
         }
 
@@ -243,8 +243,10 @@ class CourseController extends Controller
                 if (File::exists($old)) File::delete($old);
             }
             $file = $request->file('banner');
-            $name = time().'_'.$file->getClientOriginalName();
-            $file->move(public_path('storage/courses/banners'), $name);
+            $name = $file->hashName();
+            $destination = public_path('storage/courses/banners');
+            if (!File::exists($destination)) File::makeDirectory($destination, 0755, true);
+            $file->move($destination, $name);
             $course->banner = 'courses/banners/'.$name;
         }
 
@@ -255,6 +257,9 @@ class CourseController extends Controller
             $syncData = [];
             foreach ($request->teacher_ids as $teacherId) {
                 $role = $request->input('teacher_role_'.$teacherId, 'colaborador');
+                if (!in_array($role, ['principal', 'colaborador', 'invitado'], true)) {
+                    $role = 'colaborador';
+                }
                 $syncData[$teacherId] = ['role' => $role];
             }
             $course->teachers()->sync($syncData);
