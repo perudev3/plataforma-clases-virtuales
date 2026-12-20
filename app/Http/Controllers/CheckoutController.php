@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Course;
 use App\CoursePaymentOrder;
+use App\Certificate;
 use App\User;
 
 class CheckoutController extends Controller
@@ -231,6 +232,21 @@ class CheckoutController extends Controller
                 'transaction_uuid' => $transactionUuid,
                 'paid_at' => now(),
             ]);
+
+            $totalLessons = $course->syllabus()->count();
+            $completedLessons = $user->completedLessons()
+                ->wherePivot('course_id', $course->id)
+                ->count();
+
+            if ($course->has_certificate && $totalLessons > 0 && $completedLessons >= $totalLessons) {
+                Certificate::firstOrCreate(
+                    ['user_id' => $user->id, 'course_id' => $course->id],
+                    [
+                        'code' => 'ESIPEC-' . strtoupper(bin2hex(random_bytes(6))),
+                        'issued_at' => now(),
+                    ]
+                );
+            }
         });
 
         return response('OK', 200);
