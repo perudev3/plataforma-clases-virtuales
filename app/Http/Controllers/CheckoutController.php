@@ -74,7 +74,11 @@ class CheckoutController extends Controller
             return back()->with('error', 'Izipay no pudo generar el formulario de pago.');
         }
 
-        return view('izipay.payment', compact('formToken'));
+        $publicKey = app()->environment('production')
+            ? config('services.izipay.key_public_prod')
+            : config('services.izipay.key_public_test');
+
+        return view('izipay.payment', compact('formToken', 'publicKey'));
     }
 
     private function checkHash(array $data, $key)
