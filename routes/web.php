@@ -62,6 +62,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
         ->name('courses.update');
 
 
+    Route::delete('/cursos/{id}', 'Docente\CourseController@destroy')->name('courses.destroy');
+
     //MODULO CRUD DOCENTE 
     Route::resource('docentes', 'Admin\DocenteController')->except(['show']);
     
