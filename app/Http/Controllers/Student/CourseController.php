@@ -48,7 +48,20 @@ class CourseController extends Controller
             ]);
         }
 
-        $currentLesson = $lessons->firstWhere('id', (int) $request->query('lesson')) ?: $lessons->first();
+        if ($request->filled('lesson')) {
+            $currentLesson = $lessons->firstWhere('id', (int) $request->query('lesson'));
+            abort_unless($currentLesson, 404);
+        } else {
+            $currentLesson = $course->isPaidBy($user)
+                ? $lessons->first()
+                : $lessons->firstWhere('is_preview', true);
+
+            if (!$currentLesson) {
+                return redirect()->route('alumno.checkout', $course->id)
+                    ->with('info', 'No hay clases gratuitas habilitadas para este curso.');
+            }
+        }
+
         if (!$course->canAccessLesson($user, $currentLesson)) {
             return redirect()->route('alumno.checkout', $course->id)
                 ->with('error', 'Debes completar el pago para acceder a esta lección.');
