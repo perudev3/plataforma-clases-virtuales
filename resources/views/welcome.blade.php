@@ -571,4 +571,20 @@
 })();
 </script>
 
+
+<section id="verificar" class="programs-section bg-alt">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 text-center">
+                <h2 class="prog-section-title">Verifica tu certificado</h2>
+                <p class="prog-section-sub mb-4">Ingresa el código impreso en el certificado para comprobar su autenticidad.</p>
+                <form action="{{ route('certificates.lookup') }}" method="GET" class="d-flex flex-wrap justify-content-center" style="gap:10px;">
+                    <input type="text" name="code" class="form-control" placeholder="Ej. ESIPEC-ABC123" required maxlength="40" style="max-width:360px;min-height:46px;">
+                    <button type="submit" class="btn btn-primary px-4">Verificar código</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
 @endsection
