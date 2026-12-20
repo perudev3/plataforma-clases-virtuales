@@ -84,7 +84,7 @@ class RegisterController extends Controller
 
         try {
             Mail::to($user->email)->send(new WelcomeUserMail($user));
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             Log::warning('No se pudo enviar el correo de bienvenida.', [
                 'user_id' => $user->id,
                 'exception' => $exception->getMessage(),
