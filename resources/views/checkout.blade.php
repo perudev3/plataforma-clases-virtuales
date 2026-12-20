@@ -2,6 +2,11 @@
 
 @section('content')
 
+@php
+    $finalPrice = $course->price_display === 'regular' || !$course->discount_price ? $course->price : $course->discount_price;
+    $canStartFree = !$course->is_paid || $course->syllabus()->where('is_preview', true)->exists();
+@endphp
+
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;500;600&display=swap');
 
@@ -578,7 +583,7 @@
                         💰 INVERSIÓN
                     </p>
 
-                    @if($course->discount_price ?? false)
+                    @if($course->price_display !== 'regular' && $course->discount_price)
                         <p style="margin:0; font-size:18px; font-weight:800; color:var(--rojo);">
                             S/ {{ number_format($course->discount_price, 2) }} (precio promocional)
                         </p>
@@ -616,6 +621,7 @@
                     </div>
 
                     
+                    @if($canStartFree)
                     <p style="font-size:13px; font-weight:700; color:var(--azul);">
                         🔹 TAMBIÉN PUEDES…
                     </p>
@@ -639,6 +645,8 @@
                                 🔘 Iniciar Gratis
                             </button>
                         </form>
+                    @endif
+
                     </div>
 
                 </div>
@@ -697,7 +705,7 @@
                         <div class="price-note">Sin costo de inscripción</div>
                     @else
                         <div class="price-label">Total a pagar</div>
-                        @if($course->discount_price ?? false)
+                        @if($course->price_display !== 'regular' && $course->discount_price)
                             <div class="price-amount" style="color:var(--rojo);">
                                 <sup>S/</sup>{{ number_format($course->discount_price, 2) }}
                             </div>
@@ -728,9 +736,9 @@
                     </li>
                     <li>
                         <span class="pl-label">Certificado</span>
-                        <span class="pl-val" style="color:var(--verde);">✔ Incluido</span>
+                        <span class="pl-val" style="color:var(--verde);">{{ $course->has_certificate ? '✔ Incluido' : 'No incluido' }}</span>
                     </li>
-                    @if($course->discount_price ?? false)
+                    @if($course->price_display !== 'regular' && $course->discount_price)
                     <li>
                         <span class="pl-label">Descuento</span>
                         <span class="pl-val" style="color:var(--verde);">
@@ -741,7 +749,7 @@
                     <li class="total-row">
                         <span class="pl-label">Total</span>
                         @php
-                            $finalPrice = $course->discount_price ?? $course->price;
+                            $finalPrice = $finalPrice;
                         @endphp
 
                         <span class="pl-val">
@@ -760,9 +768,10 @@
                     @csrf
                     <button type="submit" class="btn-checkout px-4 py-2 fw-semibold">
                         Comprar curso
-                        <small>A solo S/{{ number_format($course->price_display=='regular' ? $course->price : $course->discount_price, 2) }}</small>
+                        <small>A solo S/{{ number_format($finalPrice, 2) }}</small>
                     </button>
                 </form><br>
+@if($canStartFree)
                 <form action="{{ route('alumno.courses.enroll', $course->id) }}" method="POST">
                     @csrf
                     <input type="hidden" name="from_checkout" value="1">
@@ -777,6 +786,7 @@
                         @endif
                     </button>
                 </form>
+                @endif
 
                 <div class="guarantee-row">
                     <span class="guarantee-item"><i class="fas fa-shield-alt"></i> Pago seguro</span>
