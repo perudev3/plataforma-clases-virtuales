@@ -2,6 +2,8 @@
 
 namespace App;
 
+use Illuminate\Support\Facades\Storage;
+
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -47,7 +49,7 @@ class User extends Authenticatable
         $path = preg_replace('#^(?:Laravel/public/)?storage/#i', '', $path);
         $path = preg_replace('#^public/#i', '', $path);
 
-        return \\Illuminate\\Support\\Facades\\Storage::disk('public')->url($path);
+        return Storage::disk('public')->url($path);
     }
 
     public function courses()
