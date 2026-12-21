@@ -46,6 +46,37 @@ class Course extends Model
     ];
 
 
+    /** URL pública de la imagen, compatible con URLs externas y archivos del disco public. */
+    public function getImageUrlAttribute()
+    {
+        return $this->publicImageUrl($this->image);
+    }
+
+    /** URL pública del banner, compatible con URLs externas y archivos del disco public. */
+    public function getBannerUrlAttribute()
+    {
+        return $this->publicImageUrl($this->banner);
+    }
+
+    private function publicImageUrl($value)
+    {
+        if (!$value) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        if (preg_match('/^(https?:)?\\/\\//i', $value)) {
+            return $value;
+        }
+
+        $path = ltrim($value, '/');
+        $path = preg_replace('#^(?:Laravel/public/)?storage/#i', '', $path);
+        $path = preg_replace('#^public/#i', '', $path);
+
+        return \\Illuminate\\Support\\Facades\\Storage::disk('public')->url($path);
+    }
+
     public function teacher()
     {
         return $this->belongsTo(User::class, 'user_id');
