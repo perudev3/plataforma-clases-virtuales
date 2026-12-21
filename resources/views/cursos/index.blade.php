@@ -24,7 +24,7 @@
             <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                 <div class="card h-100 shadow-sm">
                     <!-- <img src="{{ asset('storage/'.$programa->image) }}" class="card-img-top" alt="{{ $programa->title }}"> -->
-                     <img src="{{ asset('Laravel/public/storage/'.$programa->image) }}" class="card-img-top" alt="{{ $programa->title }}">
+                     <img src="{{ $programa->image_url }}" class="card-img-top" alt="{{ $programa->title }}">
                     <div class="card-body d-flex flex-column">
                         <span class="badge bg-{{ $programa->is_paid ? 'danger' : 'success' }}">
                             {{ $programa->is_paid ? 'Pago' : 'Gratis' }}
