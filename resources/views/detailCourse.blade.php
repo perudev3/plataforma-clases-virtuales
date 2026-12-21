@@ -338,7 +338,7 @@
                 ============================================================ --}}
                 <div class="col-md-4 course-sidebar">
                     <div class="sidebar-card">
-                        <img src="{{ asset('Laravel/public/storage/'.$course->banner) }}" class="sidebar-card-img" alt="Diploma Digital">
+                        <img src="{{ $course->banner_url }}" class="sidebar-card-img" alt="Diploma Digital">
 
                         <div class="sidebar-card-body">
 
