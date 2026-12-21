@@ -7,7 +7,7 @@
          1. HEADER BANNER
     ================================================================ --}}
     <div class="header-course"
-         style="background-image: url('{{ asset('Laravel/public/storage/'.$course->banner) }}');">
+         style="background-image: url('{{ $course->banner_url }}');">
 
         <div class="container">
             <div class="row">
@@ -212,7 +212,7 @@
                             <div class="docentes-grid">
                                 @foreach($course->teachers as $teacher)
                                     <div class="docente-card">
-                                        <img src="{{ asset($teacher->photo ?? 'images/default-teacher.jpg') }}"
+                                        <img src="{{ ($teacher->photo_url ?: asset('images/default-teacher.jpg')) }}"
                                              class="docente-photo"
                                              alt="{{ $teacher->name ?? 'Docente' }}">
                                         <div class="docente-name">{{ $teacher->name ?? 'Sin nombre' }}</div>
