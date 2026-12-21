@@ -417,7 +417,7 @@
                 <div class="course-card">
                     <div class="course-card-img">
                         <img
-                            src="{{ $course->image ? asset('Laravel/public/storage/'.$course->image) : asset('images/placeholder-course.jpg') }}"
+                            src="{{ $course->image ? $course->image_url : asset('images/placeholder-course.jpg') }}"
                             alt="{{ $course->title }}"
                         >
                         @if($course->programa)
