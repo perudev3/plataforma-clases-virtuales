@@ -25,7 +25,7 @@
                     {{-- Imagen si existe --}}
                     @if($course->image)
                         <img
-                            src="{{ asset('Laravel/public/storage/' . $course->image) }}"
+                            src="{{ $course->image_url }}"
                             class="card-img-top rounded-top-4"
                             style="height:160px; object-fit:cover;"
                             alt="{{ $course->title }}">
