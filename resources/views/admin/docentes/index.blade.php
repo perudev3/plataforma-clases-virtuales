@@ -27,7 +27,7 @@
                         <tr>
                             <td width="80">
                                 @if($docente->photo)
-                                    <img src="{{ asset('Laravel/public/storage/' . $docente->photo) }}" 
+                                    <img src="{{ $docente->photo_url }}" 
                                          width="60" 
                                          height="60"
                                          class="rounded-circle"
