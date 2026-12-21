@@ -30,23 +30,11 @@ class ProfileController extends Controller
         $user->whatsapp = $data['whatsapp'];
 
         if ($request->hasFile('photo')) {
-            if ($user->photo) {
-                $oldPath = public_path('storage/' . $user->photo);
-                if (File::exists($oldPath)) {
-                    File::delete($oldPath);
-                }
+            if ($user->photo && !filter_var($user->photo, FILTER_VALIDATE_URL)) {
+                Storage::disk('public')->delete($user->photo);
             }
 
-            $file = $request->file('photo');
-            $name = $file->hashName();
-            $destination = public_path('storage/profile');
-
-            if (!File::exists($destination)) {
-                File::makeDirectory($destination, 0755, true);
-            }
-
-            $file->move($destination, $name);
-            $user->photo = 'profile/' . $name;
+            $user->photo = $request->file('photo')->store('profile', 'public');
         }
 
         $user->save();
