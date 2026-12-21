@@ -14,7 +14,7 @@
                     <input class="form-control mb-2" name="email" type="email" placeholder="Correo" value="{{ old('email', $docente->email) }}" required>
                     <input class="form-control mb-3" name="whatsapp" placeholder="WhatsApp" value="{{ old('whatsapp', $docente->whatsapp) }}" required>
                     @if($docente->photo)
-                        <p><img src="{{ asset('storage/' . $docente->photo) }}" width="72" height="72" class="rounded-circle" style="object-fit:cover"></p>
+                        <p><img src="{{ $docente->photo_url }}" width="72" height="72" class="rounded-circle" style="object-fit:cover"></p>
                     @endif
                     <input type="file" class="form-control mb-2" name="photo" accept="image/*">
                     <textarea class="form-control mb-3" name="academic_level" placeholder="Descripción del nivel académico" rows="3">{{ old('academic_level', $docente->academic_level) }}</textarea>
