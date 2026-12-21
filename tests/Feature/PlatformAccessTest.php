@@ -164,9 +164,17 @@ class PlatformAccessTest extends TestCase
         ]);
 
         $certificate = Certificate::where('user_id', $student->id)->where('course_id', $course->id)->firstOrFail();
+        $this->actingAs($student)
+            ->get(route('alumno.certificates.show', $certificate->id))
+            ->assertOk()
+            ->assertSee(e($student->name . ' ' . $student->lastname))
+            ->assertSee(e($course->title));
+
         $this->get(route('certificates.verify', $certificate->code))
             ->assertOk()
-            ->assertSee('Certificado válido');
+            ->assertSee('Certificado válido')
+            ->assertSee(e($student->name . ' ' . $student->lastname))
+            ->assertSee(e($course->title));
     }
 
     public function test_free_course_allows_all_enrolled_lessons_and_issues_certificate()
