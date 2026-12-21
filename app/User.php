@@ -30,6 +30,26 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
+    /** URL pública de la foto de perfil, compatible con URLs externas y archivos locales. */
+    public function getPhotoUrlAttribute()
+    {
+        if (!$this->photo) {
+            return null;
+        }
+
+        $value = trim($this->photo);
+
+        if (preg_match('/^(https?:)?\\/\\//i', $value)) {
+            return $value;
+        }
+
+        $path = ltrim($value, '/');
+        $path = preg_replace('#^(?:Laravel/public/)?storage/#i', '', $path);
+        $path = preg_replace('#^public/#i', '', $path);
+
+        return \\Illuminate\\Support\\Facades\\Storage::disk('public')->url($path);
+    }
+
     public function courses()
     {
         return $this->belongsToMany(Course::class)
