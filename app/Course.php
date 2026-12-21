@@ -2,6 +2,8 @@
 
 namespace App;
 
+use Illuminate\Support\Facades\Storage;
+
 use Illuminate\Database\Eloquent\Model;
 
 class Course extends Model
@@ -74,7 +76,7 @@ class Course extends Model
         $path = preg_replace('#^(?:Laravel/public/)?storage/#i', '', $path);
         $path = preg_replace('#^public/#i', '', $path);
 
-        return \\Illuminate\\Support\\Facades\\Storage::disk('public')->url($path);
+        return Storage::disk('public')->url($path);
     }
 
     public function teacher()
