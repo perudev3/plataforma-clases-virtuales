@@ -66,23 +66,13 @@ class CourseController extends Controller
         // IMAGE
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $name = $file->hashName();
-            $destination = public_path('storage/courses');
-            if (!File::exists($destination)) File::makeDirectory($destination, 0755, true);
-            $file->move($destination, $name);
-            $imagePath = 'courses/'.$name;
+            $imagePath = $request->file('image')->store('courses', 'public');
         }
 
         // BANNER
         $bannerPath = null;
         if ($request->hasFile('banner')) {
-            $file = $request->file('banner');
-            $name = $file->hashName();
-            $destination = public_path('storage/courses/banners');
-            if (!File::exists($destination)) File::makeDirectory($destination, 0755, true);
-            $file->move($destination, $name);
-            $bannerPath = 'courses/banners/'.$name;
+            $bannerPath = $request->file('banner')->store('courses/banners', 'public');
         }
 
         // CREATE COURSE
@@ -157,11 +147,11 @@ class CourseController extends Controller
             }
         }
 
-        if ($course->image) {
-            File::delete(public_path('storage/' . $course->image));
+        if ($course->image && !filter_var($course->image, FILTER_VALIDATE_URL)) {
+            Storage::disk('public')->delete($course->image);
         }
-        if ($course->banner) {
-            File::delete(public_path('storage/' . $course->banner));
+        if ($course->banner && !filter_var($course->banner, FILTER_VALIDATE_URL)) {
+            Storage::disk('public')->delete($course->banner);
         }
 
         $course->teachers()->detach();
@@ -228,30 +218,18 @@ class CourseController extends Controller
 
         // IMAGE UPDATE
         if ($request->hasFile('image')) {
-            if ($course->image) {
-                $old = public_path('storage/'.$course->image);
-                if (File::exists($old)) File::delete($old);
+            if ($course->image && !filter_var($course->image, FILTER_VALIDATE_URL)) {
+                Storage::disk('public')->delete($course->image);
             }
-            $file = $request->file('image');
-            $name = $file->hashName();
-            $destination = public_path('storage/courses');
-            if (!File::exists($destination)) File::makeDirectory($destination, 0755, true);
-            $file->move($destination, $name);
-            $course->image = 'courses/'.$name;
+            $course->image = $request->file('image')->store('courses', 'public');
         }
 
         // BANNER UPDATE
         if ($request->hasFile('banner')) {
-            if ($course->banner) {
-                $old = public_path('storage/'.$course->banner);
-                if (File::exists($old)) File::delete($old);
+            if ($course->banner && !filter_var($course->banner, FILTER_VALIDATE_URL)) {
+                Storage::disk('public')->delete($course->banner);
             }
-            $file = $request->file('banner');
-            $name = $file->hashName();
-            $destination = public_path('storage/courses/banners');
-            if (!File::exists($destination)) File::makeDirectory($destination, 0755, true);
-            $file->move($destination, $name);
-            $course->banner = 'courses/banners/'.$name;
+            $course->banner = $request->file('banner')->store('courses/banners', 'public');
         }
 
         $course->save();
