@@ -48,7 +48,7 @@
                                         height="50"
                                         style="object-fit:cover"> -->
                                     <img
-                                        src="{{ asset('Laravel/public/storage/'.$course->image) }}"
+                                        src="{{ $course->image_url }}"
                                         class="rounded"
                                         width="70"
                                         height="50"
