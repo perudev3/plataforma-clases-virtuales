@@ -171,7 +171,7 @@
                     <div class="pslide">
                         <div class="prog-card">
                             <div class="prog-card-img">
-                                <img src="{{ asset('Laravel/public/storage/'.$course->image) }}" alt="{{ $course->title }}">
+                                <img src="{{ $course->image_url }}" alt="{{ $course->title }}">
                                 <span class="prog-badge destacado">⭐ Destacado</span>
                                 @if(!$course->is_paid)<span class="prog-badge-free">Gratis</span>@endif
                             </div>
@@ -223,7 +223,7 @@
                     <div class="pslide">
                         <div class="prog-card">
                             <div class="prog-card-img">
-                                <img src="{{ asset('Laravel/public/storage/'.$curso->image) }}" alt="{{ $curso->title }}">
+                                <img src="{{ $curso->image_url }}" alt="{{ $curso->title }}">
                                 @if($curso->modality)
                                     <span class="prog-badge modality-badge"><i class="fas fa-laptop"></i> {{ ucfirst($curso->modality) }}</span>
                                 @else
@@ -279,7 +279,7 @@
                     <div class="pslide">
                         <div class="prog-card">
                             <div class="prog-card-img">
-                                <img src="{{ asset('Laravel/public/storage/'.$esp->image) }}" alt="{{ $esp->title }}">
+                                <img src="{{ $esp->image_url }}" alt="{{ $esp->title }}">
                                 @if($esp->modality)
                                     <span class="prog-badge modality-badge"><i class="fas fa-laptop"></i> {{ ucfirst($esp->modality) }}</span>
                                 @else
@@ -335,7 +335,7 @@
                     <div class="pslide">
                         <div class="prog-card">
                             <div class="prog-card-img">
-                                <img src="{{ asset('Laravel/public/storage/'.$diplomado->image) }}" alt="{{ $diplomado->title }}">
+                                <img src="{{ $diplomado->image_url }}" alt="{{ $diplomado->title }}">
                                 @if($diplomado->modality)
                                     <span class="prog-badge modality-badge"><i class="fas fa-laptop"></i> {{ ucfirst($diplomado->modality) }}</span>
                                 @else
@@ -415,7 +415,7 @@
             @foreach($docentes as $docente)
             <div class="col-md-4 col-sm-6 mb-4">
                 <div class="docente-card">
-                    <div class="docente-photo"><img src="{{ asset('Laravel/public/storage/'.$docente->photo) }}" alt="{{$docente->name}} {{$docente->lastname}}"></div>
+                    <div class="docente-photo"><img src="{{ $docente->photo_url }}" alt="{{$docente->name}} {{$docente->lastname}}"></div>
                     <h5>{{$docente->name}} {{$docente->lastname}}</h5>
                 </div>
             </div>
