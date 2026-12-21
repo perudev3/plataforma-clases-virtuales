@@ -420,7 +420,7 @@
         <div class="ph-avatar-wrap">
             <img id="previewImage"
                  src="{{ Auth::user()->photo
-                     ? asset('/Laravel/public/storage/'.Auth::user()->photo)
+                     ? Auth::user()->photo_url
                      : 'https://ui-avatars.com/api/?name='.urlencode(Auth::user()->name.' '.Auth::user()->lastname).'&background=0B2C4D&color=00B4E6&size=200&bold=true' }}"
                  class="ph-avatar"
                  alt="Foto de perfil">
@@ -541,7 +541,7 @@
 
                         <img id="previewImage2"
                              src="{{ Auth::user()->photo
-                                 ? asset('/Laravel/public/storage/'.Auth::user()->photo)
+                                 ? Auth::user()->photo_url
                                  : 'https://ui-avatars.com/api/?name='.urlencode(Auth::user()->name.' '.Auth::user()->lastname).'&background=0B2C4D&color=00B4E6&size=200&bold=true' }}"
                              style="width:100px;height:100px;border-radius:50%;object-fit:cover;
                                     border:3px solid var(--celeste);flex-shrink:0;"
